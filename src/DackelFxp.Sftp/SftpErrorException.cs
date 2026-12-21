@@ -1,4 +1,5 @@
 using DackelFxp.Ftp.Protocol;
+using Renci.SshNet.Common;
 
 namespace DackelFxp.Sftp;
 
@@ -9,4 +10,5 @@ public sealed class SftpErrorException(string message, bool isPermanent, Excepti
     public bool IsPermanent { get; } = isPermanent;
     /// <summary>The server refused the user name, password or key.</summary>
     public bool IsLoginFailure { get; } = isLoginFailure;
+    public bool IsPathUnavailable { get; internal init; } = inner is SftpPathNotFoundException or SftpPermissionDeniedException;
 }

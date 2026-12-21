@@ -10,6 +10,7 @@ public sealed class SiteStore
     private readonly AppPaths _paths;
     private readonly Lock _lock = new();
     private SecretProtector? _protector;
+    internal SecretProtector? ProfileProtector { get { lock (_lock) return _protector; } }
     private SitesFile _file = new();
     private readonly List<Site> _temporary = [];
 
@@ -115,8 +116,8 @@ public sealed class SiteStore
         int added;
         lock (_lock)
         {
-            var names = _file.Sites.Select(site => (site.Group.ToUpperInvariant(), site.Name.ToUpperInvariant())).ToHashSet();
-            var incoming = selection.Where(site => names.Add((site.Group.ToUpperInvariant(), site.Name.ToUpperInvariant())))
+            var names = _file.Sites.Select(site => FlashFxpSiteKey(site.Group, site.Name)).ToHashSet();
+            var incoming = selection.Where(site => names.Add(FlashFxpSiteKey(site.Group, site.Name)))
                 .Select(site => site.Clone()).ToList();
             added = incoming.Count;
             if (added == 0) return (0, selection.Count);
@@ -143,6 +144,52 @@ public sealed class SiteStore
         Changed?.Invoke();
         return (added, selection.Count - added);
     }
+
+    public (int Added, int Existing, int Unmatched, int Ambiguous) ImportFlashFxpBookmarks(IReadOnlyList<FlashFxpBookmark> bookmarks)
+    {
+        var added = 0;
+        var existing = 0;
+        var unmatched = 0;
+        var ambiguous = 0;
+        lock (_lock)
+        {
+            var sites = _file.Sites.ToLookup(site => FlashFxpSiteKey(site.Group, site.Name));
+            var updates = new Dictionary<Site, Site>();
+            foreach (var source in bookmarks.GroupBy(bookmark => FlashFxpSiteKey(bookmark.Group, bookmark.SiteName)))
+            {
+                var matches = sites[source.Key].Take(2).ToArray();
+                if (matches.Length == 0) { unmatched += source.Count(); continue; }
+                if (matches.Length > 1) { ambiguous += source.Count(); continue; }
+
+                var site = matches[0];
+                var names = site.Bookmarks.Select(bookmark => bookmark.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                Site? copy = null;
+                foreach (var bookmark in source)
+                {
+                    if (!names.Add(bookmark.Name)) { existing++; continue; }
+                    (copy ??= site.Clone()).Bookmarks.Add(new Bookmark
+                    {
+                        Name = bookmark.Name, RemotePath = bookmark.RemotePath, LocalPath = bookmark.LocalPath,
+                    });
+                    added++;
+                }
+                if (copy is not null) updates.Add(site, copy);
+            }
+            if (added == 0) return (0, existing, unmatched, ambiguous);
+
+            SaveCore(new SitesFile
+            {
+                MasterSalt = _file.MasterSalt, MasterVerifier = _file.MasterVerifier, Groups = _file.Groups,
+                Sites = _file.Sites.Select(site => updates.GetValueOrDefault(site, site)).ToList(),
+            });
+            foreach (var (site, update) in updates) site.Bookmarks = update.Bookmarks;
+        }
+        Changed?.Invoke();
+        return (added, existing, unmatched, ambiguous);
+    }
+
+    private static (string Group, string Name) FlashFxpSiteKey(string group, string name) =>
+        (group.ToUpperInvariant(), name.ToUpperInvariant());
 
     public void Remove(Guid id)
     {

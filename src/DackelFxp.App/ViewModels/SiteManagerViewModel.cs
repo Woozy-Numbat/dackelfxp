@@ -43,6 +43,11 @@ public sealed partial class SiteManagerViewModel : ObservableObject
                 FileTypeFilter = [new FilePickerFileType("FlashFXP") { Patterns = ["*.ftp", "*.dat"] }],
             });
             if (files.FirstOrDefault()?.TryGetLocalPath() is not { } path) return;
+            if (Path.GetFileName(path).Equals("Bookmarks.dat", StringComparison.OrdinalIgnoreCase))
+            {
+                await ImportFlashFxpBookmarksAsync(path);
+                return;
+            }
             var preview = await Task.Run(() => FlashFxpImport.Read(path));
             if (preview.Sites.Count == 0)
             {
@@ -72,14 +77,48 @@ public sealed partial class SiteManagerViewModel : ObservableObject
         }
     }
 
+    private async Task ImportFlashFxpBookmarksAsync(string path)
+    {
+        var title = Lang.T("FlashFXP-Lesezeichen importieren", "Import FlashFXP bookmarks");
+        try
+        {
+            var preview = await Task.Run(() => FlashFxpImport.ReadBookmarks(path));
+            var edit = EditSite;
+            var saved = edit is null ? null : _services.Sites.Find(edit.Id);
+            var previousCount = saved?.Bookmarks.Count ?? 0;
+            var (added, existing, unmatched, ambiguous) = _services.Sites.ImportFlashFxpBookmarks(preview.Bookmarks);
+            if (edit is not null && saved is not null && saved.Bookmarks.Count > previousCount)
+            {
+                var names = edit.Bookmarks.Select(bookmark => bookmark.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                foreach (var bookmark in saved.Bookmarks.Skip(previousCount))
+                    if (names.Add(bookmark.Name))
+                        edit.Bookmarks.Add(new Bookmark { Name = bookmark.Name, RemotePath = bookmark.RemotePath, LocalPath = bookmark.LocalPath });
+                OnPropertyChanged(nameof(Bookmarks));
+            }
+            await _services.Dialogs.ShowMessageAsync(title, Lang.Format(
+                "{0} importiert, {1} bereits vorhanden, {2} ohne passende Site, {3} nicht eindeutig, {4} ungültig.",
+                "{0} imported, {1} already present, {2} with no matching site, {3} ambiguous, {4} invalid.",
+                added, existing, unmatched, ambiguous, preview.Invalid));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or
+            InvalidDataException or System.Text.DecoderFallbackException)
+        {
+            await _services.Dialogs.ShowMessageAsync(title, Lang.T(
+                "Import fehlgeschlagen. Wähle eine unverschlüsselte Bookmarks.dat aus FlashFXP.",
+                "Import failed. Choose an unencrypted Bookmarks.dat from FlashFXP."));
+        }
+    }
+
     private readonly AppServices _services;
 
-    public SiteManagerViewModel(AppServices services)
+    public SiteManagerViewModel(AppServices services, bool defaultRightPane = false)
     {
         _services = services;
+        DefaultRightPane = defaultRightPane;
         Rebuild(null);
     }
 
+    public bool DefaultRightPane { get; }
     public ObservableCollection<SiteTreeNode> Roots { get; } = [];
     public IReadOnlyList<string> Groups => _services.Sites.Groups.Order().ToList();
     public IReadOnlyList<string> SkipLists => [.. _services.Settings.Current.SkipLists.Select(s => s.Name)];
@@ -426,6 +465,8 @@ public sealed partial class SiteManagerViewModel : ObservableObject
 
     [RelayCommand]
     private void ConnectRight() => ConnectSide(true);
+
+    internal void ConnectDefault() => ConnectSide(DefaultRightPane);
 
     private void ConnectSide(bool right)
     {

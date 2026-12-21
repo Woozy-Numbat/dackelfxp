@@ -1,11 +1,16 @@
 using Avalonia;
 using Avalonia.Media;
+using System.Reflection;
 
 namespace DackelFxp.App;
 
 internal static class Program
 {
     public static string[] Args { get; private set; } = [];
+    internal static string DisplayVersion { get; } = typeof(Program).Assembly
+        .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion.Split('+', 2)[0]
+        ?? typeof(Program).Assembly.GetName().Version?.ToString(3) ?? "";
+    internal static bool IsPreview => DisplayVersion.Contains("-preview.", StringComparison.Ordinal);
 
     /// <summary>Value of a "--name value" command line option.</summary>
     public static string? Option(string name)

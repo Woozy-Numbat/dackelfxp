@@ -13,8 +13,16 @@
     </ContextMenu>
   </Window.Resources>
   <DockPanel Margin="12">
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6" Margin="0,0,0,8">
+      <TextBox Text="{Binding Root}" PlaceholderText="{DynamicResource Listing_Scope}" IsEnabled="{Binding !RefreshCommand.IsRunning}" />
+      <Button Grid.Column="1" Content="{DynamicResource Listing_ServerRoot}" Command="{Binding SearchServerRootCommand}"
+              IsEnabled="{Binding !RefreshCommand.IsRunning}" />
+      <Button Grid.Column="2" Content="{DynamicResource Listing_Scan}" Command="{Binding RefreshCommand}" />
+      <Button Grid.Column="3" Content="{DynamicResource Btn_Cancel}" Command="{Binding RefreshCancelCommand}" />
+    </Grid>
     <TextBox x:Name="SearchBox" DockPanel.Dock="Top" Text="{Binding Search}"
              PlaceholderText="{DynamicResource Listing_Search}" Margin="0,0,0,8" />
+    <TextBlock DockPanel.Dock="Top" Text="{Binding ScanStatus}" TextWrapping="Wrap" />
         <DockPanel Margin="0,8,0,0">
           <Grid DockPanel.Dock="Bottom" ColumnDefinitions="Auto,*" ColumnSpacing="12" Margin="0,8,0,0">
             <TextBlock Text="{Binding Summary}" />

@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <InternalsVisibleTo Include="DackelFxp.Ftp.Tests" />
+    <EmbeddedResource Include="Translations.tsv" />
   </ItemGroup>
 </Project>

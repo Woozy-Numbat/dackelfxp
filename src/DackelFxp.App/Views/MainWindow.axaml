@@ -19,6 +19,7 @@
     <KeyBinding Gesture="Shift+F9" Command="{Binding Queue.StopCommand}" />
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenSettingsCommand}" />
     <KeyBinding Gesture="Ctrl+K" Command="{Binding FocusCommandLineCommand}" />
+    <KeyBinding Gesture="Ctrl+F" Command="{Binding SearchServerCommand}" />
   </Window.KeyBindings>
 
   <DockPanel>
@@ -81,6 +82,7 @@
         </MenuItem>
         <MenuItem Header="{DynamicResource Menu_Tools}">
           <MenuItem Header="{DynamicResource Menu_Compare}" InputGesture="Ctrl+M" Command="{Binding CompareFoldersCommand}" />
+          <MenuItem Header="{DynamicResource Listing_Open}" InputGesture="Ctrl+F" Command="{Binding SearchServerCommand}" />
           <MenuItem Header="{DynamicResource Menu_ClearCompare}" Command="{Binding ClearCompareCommand}" />
           <MenuItem Header="{DynamicResource Menu_QueueDifferences}" Command="{Binding TransferDifferencesCommand}" />
           <Separator />
@@ -89,7 +91,13 @@
             <MenuItem Header="Deutsch" Command="{Binding SetLanguageCommand}" CommandParameter="de"
                       ToggleType="Radio" IsChecked="{Binding IsGerman, Mode=OneWay}" />
             <MenuItem Header="English" Command="{Binding SetLanguageCommand}" CommandParameter="en"
-                      ToggleType="Radio" IsChecked="{Binding !IsGerman, Mode=OneWay}" />
+                      ToggleType="Radio" IsChecked="{Binding IsEnglish, Mode=OneWay}" />
+            <MenuItem Header="Español" Command="{Binding SetLanguageCommand}" CommandParameter="es"
+                      ToggleType="Radio" IsChecked="{Binding IsSpanish, Mode=OneWay}" />
+            <MenuItem Header="日本語" Command="{Binding SetLanguageCommand}" CommandParameter="ja"
+                      ToggleType="Radio" IsChecked="{Binding IsJapanese, Mode=OneWay}" />
+            <MenuItem Header="Русский" Command="{Binding SetLanguageCommand}" CommandParameter="ru"
+                      ToggleType="Radio" IsChecked="{Binding IsRussian, Mode=OneWay}" />
           </MenuItem>
         </MenuItem>
         <MenuItem Header="{DynamicResource Menu_Statistics}" Command="{Binding OpenStatisticsCommand}" />

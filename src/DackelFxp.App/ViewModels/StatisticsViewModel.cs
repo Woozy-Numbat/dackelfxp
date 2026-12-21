@@ -111,7 +111,7 @@ public sealed partial class StatisticsViewModel : ObservableObject
     private static string Amount(long bytes) => bytes > 0 ? Formats.Bytes(bytes) : "–";
     private static string Speed(double speed) => speed > 0 ? Formats.Speed(speed) : "–";
     private static string Count(int n) => n > 0 ? n.ToString("N0", CultureInfo.CurrentCulture) : "–";
-    private static CultureInfo Culture => Lang.German ? CultureInfo.GetCultureInfo("de-DE") : CultureInfo.GetCultureInfo("en-GB");
+    private static CultureInfo Culture => Lang.Culture;
 
     private static StatsRow Row(string period, PeriodTotals t) => new(period,
         Amount(t.Download.Bytes), Amount(t.Upload.Bytes), Amount(t.Fxp.Bytes), Count(t.Files), Count(t.Failed),

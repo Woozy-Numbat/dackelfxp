@@ -30,6 +30,11 @@ public partial class MainWindow : Window
             LeftPane.StoreColumnLayout();
             RightPane.StoreColumnLayout();
             var s = App.Services.Settings.Current;
+            if (s.RememberLastLocalFolders && DataContext is MainWindowViewModel vm)
+            {
+                s.LastLeftLocalPath = vm.Left.LastLocalPath ?? s.LastLeftLocalPath;
+                s.LastRightLocalPath = vm.Right.LastLocalPath ?? s.LastRightLocalPath;
+            }
             s.WindowMaximized = WindowState == WindowState.Maximized;
             if (WindowState == WindowState.Normal)
             {

@@ -19,17 +19,22 @@ public sealed class AppServices
         Paths = new AppPaths(Program.Option("config") ?? Environment.GetEnvironmentVariable("DACKELFXP_CONFIG"));
         Settings = new SettingsStore(Paths);
         Settings.Load();
-        if (Settings.Current.Language.Length == 0)
-            Settings.Current.Language = "de";
-        Lang.Code = Settings.Current.Language;
+        ApplyLanguagePreference();
         Sites = new SiteStore(Paths);
         Sites.Load();
+        SearchIndex = new(Paths, Sites);
         Dialogs = new DialogService();
         Connections = new ConnectionManager(Sites, Settings, new UiCertificatePrompt(Dialogs)) { PasswordPrompt = new UiPasswordPrompt(Dialogs) };
         Queue = new TransferQueue();
         Engine = new TransferEngine(Queue, Connections, Sites, Settings) { ExistsPrompt = new UiExistsPrompt(Dialogs) };
         Scheduler = new Scheduler(Settings);
         Log = new LogStore(Connections);
+        Engine.PostDownloadMessage += (message, error) =>
+        {
+            var source = Lang.T("Nach dem Download", "After download");
+            if (error) Log.AddError(source, message);
+            else Log.AddInfo(source, message);
+        };
         Stats = OpenStats();
         if (Stats is { } stats) Engine.Transferred += record => RecordTransfer(stats, record);
         ApplyIdent();
@@ -37,7 +42,10 @@ public sealed class AppServices
 
     public AppPaths Paths { get; }
     public SettingsStore Settings { get; }
+    internal void ApplyLanguagePreference() =>
+        Lang.Code = Lang.ResolvePreference(Settings.Current.Language, System.Globalization.CultureInfo.CurrentUICulture);
     public SiteStore Sites { get; }
+    public DackelFxp.Core.Browsing.RemoteSearchIndex SearchIndex { get; }
     public DialogService Dialogs { get; }
     public ConnectionManager Connections { get; }
     public TransferQueue Queue { get; }

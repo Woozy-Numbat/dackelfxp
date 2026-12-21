@@ -11,6 +11,7 @@ using DackelFxp.App.Services;
 using DackelFxp.App.ViewModels;
 using DackelFxp.App.Views;
 using DackelFxp.Core.Browsing;
+using DackelFxp.Core.Infrastructure;
 using DackelFxp.Core.Queue;
 using DackelFxp.Core.Settings;
 using DackelFxp.Core.Sites;
@@ -47,7 +48,8 @@ public sealed class UiFixture : IAsyncDisposable
     public MainWindow Window { get; }
     public MainWindowViewModel Vm { get; }
 
-    public static async Task<UiFixture> CreateAsync(Action<FakeFtpServer>? setup = null, Action<AppServices>? configure = null)
+    public static async Task<UiFixture> CreateAsync(Action<FakeFtpServer>? setup = null, Action<AppServices>? configure = null,
+        string? language = "de")
     {
         var server = new FakeFtpServer();
         server.Directories["/incoming"] = true;
@@ -58,7 +60,9 @@ public sealed class UiFixture : IAsyncDisposable
 
         var root = Directory.CreateTempSubdirectory("dackel-ui").FullName;
         Directory.CreateDirectory(Path.Combine(root, "local"));
-        Environment.SetEnvironmentVariable("DACKELFXP_CONFIG", Path.Combine(root, "config"));
+        var paths = new AppPaths(Path.Combine(root, "config"));
+        if (language is not null) Json.Save(paths.SettingsFile, new { Language = language });
+        Environment.SetEnvironmentVariable("DACKELFXP_CONFIG", paths.Root);
         var services = new AppServices();
         App.Services = services;
         App.ApplyLanguage();
@@ -465,6 +469,137 @@ public class MainWindowTests
         await ui.Vm.Left.SearchRecursivelyCommand.ExecuteAsync(null);
         Assert.Single(ui.Window.OwnedWindows).Close();
         Assert.Equal(status, ui.Vm.Left.StatusText);
+    }
+
+    [AvaloniaFact]
+    public async Task Site_Manager_Double_Click_Connects_To_The_Active_Pane()
+    {
+        await using var ui = await UiFixture.CreateAsync();
+        ui.Services.Dialogs.Owner = ui.Window;
+        var rightPane = ui.PaneCenter(left: false);
+        ui.Window.MouseDown(rightPane, MouseButton.Left);
+        ui.Window.MouseUp(rightPane, MouseButton.Left);
+        Assert.Same(ui.Vm.Right, ui.Vm.ActivePane);
+
+        var open = ui.Vm.OpenSiteManagerCommand.ExecuteAsync(null);
+        await UiFixture.WaitUntilAsync(() => ui.Window.OwnedWindows.Count == 1);
+        var dialog = Assert.Single(ui.Window.OwnedWindows);
+        dialog.UpdateLayout();
+        var siteRow = dialog.GetVisualDescendants().OfType<TextBlock>().Single(block => block.Text == "Fake");
+        var point = siteRow.TranslatePoint(new Point(siteRow.Bounds.Width / 2, siteRow.Bounds.Height / 2), dialog)!.Value;
+        dialog.MouseDown(point, MouseButton.Left);
+        dialog.MouseUp(point, MouseButton.Left);
+        dialog.MouseDown(point, MouseButton.Left);
+        if (dialog.IsVisible) dialog.MouseUp(point, MouseButton.Left);
+
+        await open.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.Equal("/incoming", ui.Vm.Right.CurrentPath);
+        Assert.Same(ui.Vm.Right, ui.Vm.ActivePane);
+    }
+
+    [AvaloniaFact]
+    public async Task Reopening_Restores_The_Selected_Pane_Without_A_New_Connection()
+    {
+        await using var ui = await UiFixture.CreateAsync();
+        var point = ui.PaneCenter(left: false);
+        ui.Window.MouseDown(point, MouseButton.Left);
+        ui.Window.MouseUp(point, MouseButton.Left);
+        Assert.Same(ui.Vm.Right, ui.Vm.ActivePane);
+        Assert.False(ui.Vm.Right.IsRemote);
+
+        ui.Window.Close();
+        ui.Services.Settings.Save();
+        ui.Services.Settings.Load();
+        var reopened = new MainWindowViewModel(ui.Services);
+        var window = new MainWindow { DataContext = reopened };
+        window.Show();
+        try
+        {
+            await UiFixture.WaitUntilAsync(() => reopened.Right.CurrentPath.Length > 0);
+            Assert.Same(reopened.Right, reopened.ActivePane);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaTheory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    public async Task Reopening_Restores_Local_Folders_Per_Pane_When_Enabled(bool remember, bool removeRightFolder)
+    {
+        await using var ui = await UiFixture.CreateAsync();
+        var site = ui.Vm.Left.Site!;
+        var left = Directory.CreateDirectory(Path.Combine(ui.LocalDir, "left")).FullName;
+        var right = Directory.CreateDirectory(Path.Combine(ui.LocalDir, "right")).FullName;
+        await ui.Vm.Left.ConnectLocalCommand.ExecuteAsync(null);
+        await ui.Vm.Left.NavigateAsync(left);
+        await ui.Vm.Right.NavigateAsync(right);
+        await ui.Vm.Left.ConnectAsync(site);
+
+        var settings = new SettingsViewModel(ui.Services);
+        var settingsWindow = new DackelFxp.App.Views.Dialogs.SettingsWindow { DataContext = settings };
+        settingsWindow.Show();
+        var toggle = settingsWindow.GetVisualDescendants().OfType<CheckBox>()
+            .Single(box => Equals(box.Content, "Letzte lokale Ordner pro Seite merken"));
+        Assert.True(toggle.IsChecked);
+        toggle.IsChecked = remember;
+        await settings.SaveCommand.ExecuteAsync(null);
+
+        ui.Window.Close();
+        ui.Services.Settings.Save();
+        ui.Services.Settings.Load();
+        if (removeRightFolder) Directory.Delete(right);
+        var home = await new LocalBrowser().GetHomeAsync(default);
+        var reopened = new MainWindowViewModel(ui.Services);
+        var window = new MainWindow { DataContext = reopened };
+        window.Show();
+        try
+        {
+            await UiFixture.WaitUntilAsync(() => reopened.Left.CurrentPath.Length > 0 && reopened.Right.CurrentPath.Length > 0);
+            Assert.Equal(remember ? left : home, reopened.Left.CurrentPath);
+            Assert.Equal(remember && !removeRightFolder ? right : home, reopened.Right.CurrentPath);
+        }
+        finally { window.Close(); }
+    }
+
+    [AvaloniaFact]
+    public async Task Remote_Folders_Are_Remembered_For_Each_Saved_Site()
+    {
+        await using var ui = await UiFixture.CreateAsync();
+        var first = ui.Vm.Left.Site!;
+        var second = first.Clone();
+        second.Id = Guid.NewGuid();
+        second.Name = "Second saved site";
+        ui.Services.Sites.AddOrUpdate(second);
+        var settings = new SettingsViewModel(ui.Services);
+        var settingsWindow = new DackelFxp.App.Views.Dialogs.SettingsWindow { DataContext = settings };
+        settingsWindow.Show();
+        var toggle = settingsWindow.GetVisualDescendants().OfType<CheckBox>()
+            .Single(box => Equals(box.Content, "Letzten Serverordner pro Site merken"));
+        Assert.False(toggle.IsChecked);
+        toggle.IsChecked = true;
+        await settings.SaveCommand.ExecuteAsync(null);
+
+        await ui.Vm.Left.NavigateAsync("/incoming/Release-GRP");
+        await ui.Vm.Left.ConnectAsync(second);
+        await ui.Vm.Left.NavigateAsync("/");
+        ui.Services.Settings.Save();
+        ui.Services.Settings.Load();
+        var reopened = new MainWindowViewModel(ui.Services);
+        await reopened.Right.ConnectAsync(first);
+        Assert.Equal("/incoming/Release-GRP", reopened.Right.CurrentPath);
+        await reopened.Right.DisconnectCommand.ExecuteAsync(null);
+        await reopened.Right.ConnectAsync(second);
+        Assert.Equal("/", reopened.Right.CurrentPath);
+
+        ui.Server.Directories.TryRemove("/incoming/Release-GRP", out _);
+        await reopened.Right.ConnectAsync(first);
+        Assert.Equal("/incoming", reopened.Right.CurrentPath);
+        Assert.Equal("/incoming", first.RemotePath);
+
+        ui.Services.Settings.Current.RememberLastRemoteFolder = false;
+        await reopened.Right.ConnectAsync(second);
+        Assert.Equal("/incoming", reopened.Right.CurrentPath);
     }
 
     [AvaloniaFact]

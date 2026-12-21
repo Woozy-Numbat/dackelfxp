@@ -2,6 +2,7 @@
 
     python tools/release.py                 # all targets
     python tools/release.py win-x64 osx-arm64
+    python tools/release.py --preview 12    # local preview for all targets
 
 Writes releases/v<version>/ (version from Directory.Build.props):
   DackelFxp-<v>-win-<arch>.zip       DackelFxp.exe
@@ -10,13 +11,16 @@ Writes releases/v<version>/ (version from Directory.Build.props):
   SHA256SUMS.txt
 Requires the .NET SDK and Pillow (for the macOS icon).
 
-Only builds from a clean working tree whose HEAD carries the tag v<version>, so that the
+Official releases build from a clean working tree whose HEAD carries the tag v<version>, so that the
 commit hash embedded in the binaries (1.2.3+<hash>) is exactly the tagged release commit.
 Create the tag locally first (git tag v<version>); pushing it is a separate step.
+Local previews use a separate version and output folder and can include working-tree changes.
 """
+import argparse
 import hashlib
 import io
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -50,9 +54,12 @@ def check_source(v):
     return git("rev-parse", "HEAD")
 
 
-def publish(rid):
+def publish(rid, dotnet, preview_version=None):
     out = ROOT / "artifacts" / rid
-    subprocess.run(["dotnet", "publish", str(APP), "-c", "Release", "-r", rid, "-o", str(out), "-nologo", "-v", "q"], check=True)
+    cmd = [dotnet, "publish", str(APP), "-c", "Release", "-r", rid, "-o", str(out), "-nologo", "-v", "q"]
+    if preview_version:
+        cmd += [f"-p:Version={preview_version}", "-m:1", "-nr:false", "-p:UseSharedCompilation=false"]
+    subprocess.run(cmd, cwd=ROOT, check=True)
     return out
 
 
@@ -102,7 +109,7 @@ def info_plist(v):
 """.encode()
 
 
-def pack(rid, out, v, dest):
+def pack(rid, out, v, dest, bundle_version=None):
     name = f"DackelFxp-{v}-{rid}"
     if rid.startswith("win-"):
         path = dest / f"{name}.zip"
@@ -117,23 +124,51 @@ def pack(rid, out, v, dest):
     else:
         path = dest / f"{name}.zip"
         with zipfile.ZipFile(path, "w") as z:
-            zip_add(z, info_plist(v), "DackelFXP.app/Contents/Info.plist", 0o644)
+            zip_add(z, info_plist(bundle_version or v), "DackelFXP.app/Contents/Info.plist", 0o644)
             zip_add(z, (out / "DackelFxp").read_bytes(), "DackelFXP.app/Contents/MacOS/DackelFxp", 0o755)
             zip_add(z, icns(), "DackelFXP.app/Contents/Resources/dackelfxp.icns", 0o644)
     return path
 
 
 def main():
-    v = version()
-    commit = check_source(v)
-    print(f"Building v{v} from {commit}", flush=True)
-    targets = sys.argv[1:] or TARGETS
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("targets", nargs="*", metavar="RID")
+    parser.add_argument("--preview", type=int, metavar="REVISION")
+    parser.add_argument("--dotnet", default="dotnet")
+    parser.add_argument("--inno", type=Path, metavar="ISCC", help="also build the Windows x64 preview installer")
+    args = parser.parse_args()
+    targets = args.targets or TARGETS
+    if invalid := set(targets) - set(TARGETS):
+        parser.error("unsupported targets: " + ", ".join(sorted(invalid)))
+    if args.preview is not None and args.preview < 1:
+        parser.error("preview revision must be positive")
+    if args.inno and (args.preview is None or "win-x64" not in targets):
+        parser.error("--inno requires a preview targeting win-x64")
+
+    base = version()
+    preview_version = f"{base}-preview.{args.preview}" if args.preview is not None else None
+    v = preview_version or base
+    commit = git("rev-parse", "HEAD") if preview_version else check_source(v)
+    print(f"Building v{v} from {commit}" + (" plus local changes" if preview_version else ""), flush=True)
     dest = ROOT / "releases" / f"v{v}"
     dest.mkdir(parents=True, exist_ok=True)
     for rid in targets:
         print(f"{rid} ...", flush=True)
-        pack(rid, publish(rid), v, dest)
-    archives = sorted(p for p in dest.iterdir() if p.name.startswith(f"DackelFxp-{v}-"))
+        out = publish(rid, args.dotnet, preview_version)
+        pack(rid, out, v, dest, base)
+        if rid == "win-x64" and args.inno:
+            subprocess.run([
+                str(args.inno.resolve()), f"/DBaseVersion={base}", f"/DPreviewRevision={args.preview}",
+                f"/DPublishDir={out}", f"/O{dest}", str(ROOT / "packaging" / "windows" / "FeaturePreview.iss"),
+            ], cwd=ROOT, check=True)
+    add_in_dir = ROOT / "packaging" / "add-ins"
+    for package in add_in_dir.glob("*.dackeladdon"):
+        shutil.copy2(package, dest)
+    shutil.copy2(add_in_dir / "README.md", dest / "ADD-INS.md")
+    setup_name = f"DackelFXP-Feature-Preview-v{args.preview}-win-x64-Setup.exe"
+    archives = sorted(p for p in dest.iterdir() if
+                      p.name.startswith(f"DackelFxp-{v}-") or p.suffix == ".dackeladdon" or
+                      p.name == "ADD-INS.md" or preview_version and p.name == setup_name)
     with open(dest / "SHA256SUMS.txt", "w", newline="\n") as sums:
         for p in archives:
             sums.write(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n")

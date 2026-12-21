@@ -79,7 +79,7 @@ public partial class App : Application
     {
         if (Current is null) return;
         var texts = new ResourceDictionary();
-        foreach (var (key, (de, en)) in UiText.Entries) texts[key] = Lang.German ? de : en;
+        foreach (var (key, (de, en)) in UiText.Entries) texts[key] = Lang.T(de, en);
         var merged = Current.Resources.MergedDictionaries;
         if (_texts is not null) merged.Remove(_texts);
         merged.Add(texts);

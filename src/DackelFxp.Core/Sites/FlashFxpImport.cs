@@ -7,6 +7,8 @@ using DackelFxp.Ftp;
 namespace DackelFxp.Core.Sites;
 
 public sealed record FlashFxpPreview(IReadOnlyList<Site> Sites, int Invalid, bool IsSiteFile);
+public sealed record FlashFxpBookmark(string Group, string SiteName, string Name, string RemotePath, string? LocalPath);
+public sealed record FlashFxpBookmarksPreview(IReadOnlyList<FlashFxpBookmark> Bookmarks, int Invalid);
 
 public static class FlashFxpImport
 {
@@ -15,10 +17,7 @@ public static class FlashFxpImport
     public static FlashFxpPreview Read(string path)
     {
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
-        using var stream = File.OpenRead(path);
-        if (stream.Length > MaxLength) throw InvalidFile();
-        var bytes = new byte[stream.Length];
-        stream.ReadExactly(bytes);
+        var bytes = ReadFile(path);
         string? utf8 = null;
         try { utf8 = new UTF8Encoding(false, true).GetString(bytes).TrimStart('\uFEFF'); }
         catch (DecoderFallbackException) { }
@@ -69,6 +68,61 @@ public static class FlashFxpImport
         return new(sites, invalid, false);
     }
 
+    public static FlashFxpBookmarksPreview ReadBookmarks(string path)
+    {
+        var bookmarks = new List<FlashFxpBookmark>();
+        var invalid = 0;
+        using var lines = new StringReader(new UTF8Encoding(false, true).GetString(ReadFile(path)).TrimStart('\uFEFF'));
+        if (!string.Equals(lines.ReadLine(), "[UTF8/MIXED]", StringComparison.OrdinalIgnoreCase)) throw InvalidFile();
+        (string Group, string SiteName)? site = null;
+        while (lines.ReadLine() is { } line)
+        {
+            if (line.Length == 0 || line[0] == ';') continue;
+            if (line.StartsWith('[') && line.EndsWith(']'))
+            {
+                site = ParseNativeSiteName(line[1..^1]);
+                continue;
+            }
+
+            var equals = line.IndexOf('=');
+            if (site is not { } key || equals <= 0)
+            {
+                invalid++;
+                continue;
+            }
+            var name = line[..equals].Trim();
+            var fields = line[(equals + 1)..].Split('\u0001', 3);
+            var remote = fields[0];
+            var local = fields.Length > 1 && fields[1].Length > 0 ? fields[1] : null;
+            if (name.Length == 0 || key.SiteName.Length == 0 || name.Any(char.IsControl) ||
+                (fields.Length == 1 && !remote.StartsWith('/')) ||
+                (string.IsNullOrWhiteSpace(remote) && string.IsNullOrWhiteSpace(local)) ||
+                remote.Any(char.IsControl) || local?.Any(char.IsControl) == true)
+            {
+                invalid++;
+                continue;
+            }
+            bookmarks.Add(new(key.Group, key.SiteName, name, remote, local));
+        }
+        return new(bookmarks, invalid);
+    }
+
+    private static byte[] ReadFile(string path)
+    {
+        using var stream = File.OpenRead(path);
+        if (stream.Length > MaxLength) throw InvalidFile();
+        var bytes = new byte[stream.Length];
+        stream.ReadExactly(bytes);
+        return bytes;
+    }
+
+    private static (string Group, string SiteName) ParseNativeSiteName(string name)
+    {
+        var parts = name.Split("\u001E ", StringSplitOptions.None);
+        var group = string.Join('/', parts[..^1].Select(part => FolderSegment(part.TrimStart('\u007F'))));
+        return (group, parts[^1]);
+    }
+
     private static FlashFxpPreview ReadSiteFile(string text)
     {
         var sites = new List<Site>();
@@ -94,11 +148,10 @@ public static class FlashFxpImport
         void AddSite()
         {
             if (name is null) return;
-            var parts = name.Split("\u001E ", StringSplitOptions.None);
-            var group = string.Join('/', parts[..^1].Select(part => FolderSegment(part.TrimStart('\u007F'))));
+            var (group, siteName) = ParseNativeSiteName(name);
             var options = fields.GetValueOrDefault("options");
             string? Field(string key) => fields.GetValueOrDefault(key);
-            var element = new XElement("SITE", new XAttribute("NAME", parts[^1]),
+            var element = new XElement("SITE", new XAttribute("NAME", siteName),
                 new XElement("ADDRESS", Field("IP")), new XElement("PORT", Field("port")),
                 new XElement("USER", Field("user")), new XElement("OPTIONS", options),
                 new XElement("LOGIN_TYPE", Field("LoginType")),

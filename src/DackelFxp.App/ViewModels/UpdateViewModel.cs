@@ -45,6 +45,7 @@ public sealed partial class UpdateViewModel(AppServices services) : ObservableOb
     /// <summary>Quiet check: a new version only shows the notice, errors only go to the log.</summary>
     public async Task CheckOnStartupAsync()
     {
+        if (Program.IsPreview) return;
         if (ProgramFile is { } program) _ = UpdateInstaller.CleanUpAsync(program);
         if (Program.Option(PendingUpdate.FailedOption) is { } failure)
             services.Log.AddError(Title, Lang.T($"Das Update konnte nicht installiert werden: {failure}", $"The update could not be installed: {failure}"));
@@ -65,7 +66,9 @@ public sealed partial class UpdateViewModel(AppServices services) : ObservableOb
     }
 
     /// <summary>Check from the menu: always answers with a dialog and also offers a skipped version.</summary>
-    [RelayCommand]
+    private static bool CanCheck() => !Program.IsPreview;
+
+    [RelayCommand(CanExecute = nameof(CanCheck))]
     private async Task CheckAsync()
     {
         if (!IsDownloading && services.PendingUpdate is null)

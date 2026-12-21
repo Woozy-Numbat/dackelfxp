@@ -54,11 +54,11 @@ public sealed class QueueItem : ObservableModel
     [JsonIgnore]
     public string StatusText => Status switch
     {
-        QueueStatus.Pending when Attempts > 0 => Lang.T($"Warte (Versuch {Attempts + 1})", $"Waiting (attempt {Attempts + 1})"),
+        QueueStatus.Pending when Attempts > 0 => Lang.Format("Warte (Versuch {0})", "Waiting (attempt {0})", Attempts + 1),
         QueueStatus.Pending => Lang.T("Wartend", "Pending"),
         QueueStatus.Running => (Lang.T("Läuft", "Running")) + (Detail is null ? "" : " – " + Detail),
         QueueStatus.Done => Lang.T("Fertig", "Done"),
-        QueueStatus.Failed => Lang.T("Fehler: ", "Error: ") + Error,
+        QueueStatus.Failed => Lang.T("Fehler:", "Error:") + " " + Error,
         QueueStatus.Skipped => Lang.T("Übersprungen", "Skipped") + (Error is null ? "" : ": " + Error),
         QueueStatus.Paused => Lang.T("Pausiert", "Paused"),
         _ => Status.ToString(),

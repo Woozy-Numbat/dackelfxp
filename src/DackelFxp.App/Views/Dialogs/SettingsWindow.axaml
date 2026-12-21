@@ -26,7 +26,8 @@
 
   <DockPanel Margin="10">
     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" Margin="0,10,0,0">
-      <Button Content="{DynamicResource Btn_Save}" Command="{Binding SaveCommand}" IsDefault="True" />
+      <Button Content="{DynamicResource Btn_Save}" Command="{Binding SaveCommand}" IsDefault="True"
+              IsEnabled="{Binding !DownloadRecommendedToolCommand.IsRunning}" />
       <Button Content="{DynamicResource Btn_Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
     </StackPanel>
 
@@ -46,7 +47,13 @@
             <TextBlock Grid.Row="3" Text="{DynamicResource Set_AfterQueue}" />
             <ComboBox Classes="enum" Grid.Row="3" Grid.Column="1" ItemsSource="{x:Static vm:SettingsViewModel.CompletionActions}" SelectedItem="{Binding Settings.OnQueueComplete}" />
             <TextBlock Grid.Row="6" Text="{DynamicResource Set_Language}" />
-            <ComboBox Grid.Row="6" Grid.Column="1" Classes="enum" ItemsSource="{x:Static vm:SettingsViewModel.Languages}" SelectedItem="{Binding Settings.Language}" />
+            <StackPanel Grid.Row="6" Grid.Column="1" Spacing="6">
+              <ComboBox Classes="enum" ItemsSource="{x:Static vm:SettingsViewModel.Languages}" SelectedItem="{Binding Settings.Language}" />
+              <StackPanel IsVisible="{Binding CanSuggestLanguage}" Spacing="4">
+                <TextBlock Text="{Binding UnsupportedLanguage}" TextWrapping="Wrap" />
+                <Button Content="{DynamicResource Set_SuggestLanguage}" Command="{Binding SuggestLanguageCommand}" HorizontalAlignment="Left" />
+              </StackPanel>
+            </StackPanel>
             <TextBlock Grid.Row="4" Text="{DynamicResource Set_Theme}" />
             <ComboBox Classes="enum" Grid.Row="4" Grid.Column="1" ItemsSource="{x:Static vm:SettingsViewModel.Themes}" SelectedItem="{Binding Settings.Theme}" />
             <TextBlock Grid.Row="5" Text="" />
@@ -54,6 +61,9 @@
               <CheckBox Content="{DynamicResource Set_FilesFirst}" IsChecked="{Binding Settings.TransferFilesBeforeFolders}" />
               <CheckBox Content="{DynamicResource Set_PreserveTime}" IsChecked="{Binding Settings.PreserveTimestamps}" />
               <CheckBox Content="{DynamicResource Set_VerifySfv}" IsChecked="{Binding Settings.VerifySfvAfterDownload}" />
+              <CheckBox Content="{DynamicResource Set_RememberLastLocalFolders}" IsChecked="{Binding Settings.RememberLastLocalFolders}" />
+              <CheckBox Content="{DynamicResource Set_RememberLastRemoteFolder}" IsChecked="{Binding Settings.RememberLastRemoteFolder}" />
+              <CheckBox Content="{DynamicResource Set_RememberServerSearch}" IsChecked="{Binding Settings.RememberServerSearch}" />
               <CheckBox Content="{DynamicResource Set_SortLinks}" IsChecked="{Binding Settings.SortLinksOnTop}" />
               <CheckBox Content="{DynamicResource Queue_AutoRemove}" IsChecked="{Binding Settings.RemoveFinishedItems}" />
               <CheckBox Content="{DynamicResource Set_CheckUpdates}" IsChecked="{Binding Settings.CheckForUpdates}" />
@@ -220,6 +230,54 @@
             <CheckBox Content="{DynamicResource Cmd_AskParameter}" IsChecked="{Binding SelectedCommand.AskForParameter}" />
             <TextBlock Classes="muted" TextWrapping="Wrap"
                        Text="{DynamicResource Cmd_Help}" />
+          </StackPanel>
+        </Grid>
+      </TabItem>
+
+      <TabItem Header="{DynamicResource Tab_AddIns}">
+        <Grid ColumnDefinitions="230,*" ColumnSpacing="12" Margin="8">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="6" Margin="0,6,0,0">
+              <Button Content="{DynamicResource AddIn_Import}" Command="{Binding ImportDownloadAddInCommand}" />
+              <Button Content="{DynamicResource Btn_Remove}" Command="{Binding RemoveDownloadAddInCommand}"
+                      IsEnabled="{Binding SelectedDownloadAddIn, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+            <ListBox ItemsSource="{Binding DownloadAddIns}" SelectedItem="{Binding SelectedDownloadAddIn}">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:DownloadAddInViewModel">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+          <TextBlock Grid.Column="1" IsVisible="{Binding !HasDownloadAddIns}" Text="{DynamicResource AddIn_Empty}" TextWrapping="Wrap" />
+          <StackPanel Grid.Column="1" Spacing="10" IsVisible="{Binding SelectedDownloadAddIn, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <StackPanel Spacing="4" IsVisible="{Binding SelectedDownloadAddIn.ShowPar2Backend}">
+              <TextBlock Text="{DynamicResource AddIn_Par2Tool}" />
+              <ComboBox Classes="enum" ItemsSource="{x:Static vm:DownloadAddInViewModel.Par2Backends}"
+                        SelectedItem="{Binding SelectedDownloadAddIn.Backend}" />
+            </StackPanel>
+            <TextBlock Text="{Binding SelectedDownloadAddIn.Description}" TextWrapping="Wrap" />
+            <StackPanel IsVisible="{Binding SelectedDownloadAddIn.HasRecommendation}" Spacing="4">
+              <TextBlock Text="{Binding SelectedDownloadAddIn.RecommendedDownload}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedDownloadAddIn.RecommendedLocation}" TextWrapping="Wrap" />
+            </StackPanel>
+            <CheckBox Content="{DynamicResource AddIn_Enable}" IsChecked="{Binding SelectedDownloadAddIn.Enabled}" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Margin="6,0,0,0" Content="{Binding SelectedDownloadAddIn.BrowseToolLabel}" Command="{Binding PickDownloadToolCommand}" />
+              <TextBox Text="{Binding SelectedDownloadAddIn.ToolPath}" PlaceholderText="{DynamicResource Archive_Executable}" />
+            </DockPanel>
+            <WrapPanel Orientation="Horizontal">
+              <Button Margin="0,0,6,4" Content="{DynamicResource AddIn_DownloadRecommended}" Command="{Binding DownloadRecommendedToolCommand}"
+                      ToolTip.Tip="{Binding SelectedDownloadAddIn.DownloadUrl}" />
+              <Button Margin="0,0,6,4" Content="{DynamicResource AddIn_DetectTool}" Command="{Binding SelectedDownloadAddIn.FindInstalledToolCommand}" />
+            </WrapPanel>
+            <TextBlock IsVisible="{Binding DownloadRecommendedToolCommand.IsRunning}" Text="{DynamicResource AddIn_DownloadProgress}" />
+            <StackPanel Spacing="4" IsVisible="{Binding SelectedDownloadAddIn.DetectionComplete}">
+              <TextBlock Text="{Binding SelectedDownloadAddIn.DetectionMessage}" TextWrapping="Wrap" />
+              <Button IsVisible="{Binding SelectedDownloadAddIn.HasDetectedTool}" Content="{DynamicResource AddIn_UseDetectedTool}"
+                      Command="{Binding SelectedDownloadAddIn.UseDetectedToolCommand}" HorizontalAlignment="Left" />
+            </StackPanel>
           </StackPanel>
         </Grid>
       </TabItem>

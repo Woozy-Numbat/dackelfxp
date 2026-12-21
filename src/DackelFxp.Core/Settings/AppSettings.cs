@@ -1,11 +1,25 @@
 using DackelFxp.Core.Infrastructure;
 using DackelFxp.Core.Rules;
+using System.Text.Json.Serialization;
 
 namespace DackelFxp.Core.Settings;
 
 public enum ScheduleAction { StartQueue, StopQueue }
 
 public enum CompletionAction { None, DisconnectAll, Exit }
+
+public enum DownloadAddInKind { SevenZip = 1, Par2 = 2 }
+
+public enum Par2Backend { Par2Cmdline, MultiPar }
+
+public sealed record DownloadAddIn(DownloadAddInKind Kind, string ToolPath, bool Enabled = true,
+    Par2Backend Par2Backend = Par2Backend.Par2Cmdline, string? MultiParPath = null)
+{
+    [JsonIgnore] public bool UsesMultiPar =>
+        Kind == DownloadAddInKind.Par2 && OperatingSystem.IsWindows() && Par2Backend == Par2Backend.MultiPar;
+
+    [JsonIgnore] public string ExecutablePath => UsesMultiPar ? MultiParPath ?? "" : ToolPath;
+}
 
 public sealed class ScheduleEntry
 {
@@ -77,6 +91,36 @@ public sealed class AppSettings
     public bool TransferFilesBeforeFolders { get; set; } = true;
     public bool PreserveTimestamps { get; set; } = true;
     public bool VerifySfvAfterDownload { get; set; }
+    public bool RememberServerSearch { get; set; }
+    public List<DownloadAddIn> DownloadAddIns { get; set; } = [];
+
+    // Preview 12 stored these outside the add-in list.
+    [JsonInclude] internal bool? ExtractAfterDownload { get; set; }
+    [JsonInclude] internal string? SevenZipPath { get; set; }
+    [JsonInclude] internal bool? RepairAfterDownload { get; set; }
+    [JsonInclude] internal string? Par2Path { get; set; }
+
+    internal DownloadAddIn? ActiveDownloadAddIn(DownloadAddInKind kind) =>
+        DownloadAddIns.FirstOrDefault(addIn => addIn.Kind == kind && addIn.Enabled);
+
+    [JsonIgnore]
+    internal bool HasDownloadAddIns => DownloadAddIns.Any(addIn => addIn.Enabled &&
+        addIn.Kind is DownloadAddInKind.SevenZip or DownloadAddInKind.Par2);
+
+    internal void MigrateDownloadAddIns()
+    {
+        DownloadAddIns ??= [];
+        Migrate(DownloadAddInKind.SevenZip, ExtractAfterDownload, SevenZipPath);
+        Migrate(DownloadAddInKind.Par2, RepairAfterDownload, Par2Path);
+        ExtractAfterDownload = RepairAfterDownload = null;
+        SevenZipPath = Par2Path = null;
+
+        void Migrate(DownloadAddInKind kind, bool? enabled, string? path)
+        {
+            if ((enabled == true || !string.IsNullOrWhiteSpace(path)) && !DownloadAddIns.Any(addIn => addIn.Kind == kind))
+                DownloadAddIns.Add(new(kind, path ?? "", enabled == true));
+        }
+    }
     public int IdleDisconnectMinutes { get; set; } = 10;
     public CompletionAction OnQueueComplete { get; set; } = CompletionAction.None;
     /// <summary>Remove successfully finished items from the queue automatically.</summary>
@@ -107,14 +151,21 @@ public sealed class AppSettings
     /// <summary>Column order, visibility and width of the left / right file list; empty = default.</summary>
     public List<ListColumn> LeftColumns { get; set; } = [];
     public List<ListColumn> RightColumns { get; set; } = [];
-    /// <summary>"de" or "en"; empty = German.</summary>
-    public string Language { get; set; } = "";
+    /// <summary>UI language code, or the system display language when set to auto.</summary>
+    public string Language { get; set; } = DackelFxp.Ftp.Lang.SystemDefault;
     /// <summary>Look for a new version on startup, at most once a day.</summary>
     public bool CheckForUpdates { get; set; } = true;
     public DateTimeOffset? LastUpdateCheck { get; set; }
     /// <summary>Version the user does not want to be reminded of, e.g. "1.4.0".</summary>
     public string SkippedUpdate { get; set; } = "";
     public string LastLocalPath { get; set; } = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    public bool RememberLastLocalFolders { get; set; } = true;
+    public string? LastLeftLocalPath { get; set; }
+    public string? LastRightLocalPath { get; set; }
+    public bool RememberLastRemoteFolder { get; set; }
+    public Dictionary<Guid, string> LastRemoteFolders { get; set; } = [];
+    [JsonPropertyName("lastRemotePaneRight")]
+    public bool LastActivePaneRight { get; set; }
     public double WindowWidth { get; set; } = 1400;
     public double WindowHeight { get; set; } = 900;
     public bool WindowMaximized { get; set; }
@@ -130,7 +181,12 @@ public sealed class SettingsStore(AppPaths paths)
 
     public event Action? Changed;
 
-    public void Load() => Current = Json.Load<AppSettings>(paths.SettingsFile) ?? new AppSettings();
+    public void Load()
+    {
+        Current = Json.Load<AppSettings>(paths.SettingsFile) ?? new AppSettings();
+        Current.Language = DackelFxp.Ftp.Lang.NormalizePreference(Current.Language);
+        Current.MigrateDownloadAddIns();
+    }
 
     public void Save()
     {

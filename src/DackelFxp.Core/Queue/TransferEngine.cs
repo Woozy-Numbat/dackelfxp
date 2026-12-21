@@ -31,6 +31,7 @@ public sealed class TransferEngine : IAsyncDisposable
     private readonly SiteStore _sites;
     private readonly SettingsStore _settings;
     private readonly ConcurrentDictionary<Guid, CancellationTokenSource> _running = new();
+    private readonly ConcurrentDictionary<Guid, string> _finishedDownloads = new();
     private readonly ConcurrentDictionary<(Guid, Guid), (FxpStrategy Strategy, bool SourcePassive)> _fxpCache = new();
     private readonly SemaphoreSlim _signal = new(0);
     private CancellationTokenSource? _stopCts;
@@ -38,6 +39,7 @@ public sealed class TransferEngine : IAsyncDisposable
     private readonly Lock _workerLock = new();
     private int _workerCount;
     private int _busyWorkers;
+    private bool _finishingBatch;
 
     public TransferEngine(TransferQueue queue, ConnectionManager connections, SiteStore sites, SettingsStore settings)
     {
@@ -55,6 +57,7 @@ public sealed class TransferEngine : IAsyncDisposable
     /// <summary>The queue ran empty (all items done, failed or skipped).</summary>
     public event Action? QueueCompleted;
     public event Action<QueueItem, Exception>? ItemFailed;
+    public event Action<string, bool>? PostDownloadMessage;
     /// <summary>A file attempt ended (done, failed or aborted) after data started to flow. Raised on a worker thread.</summary>
     public event Action<TransferRecord>? Transferred;
 
@@ -90,17 +93,6 @@ public sealed class TransferEngine : IAsyncDisposable
             }
         }
         Wake();
-    }
-
-    /// <summary>A worker ends if there are more workers than configured slots.</summary>
-    private bool TryRetireWorker()
-    {
-        lock (_workerLock)
-        {
-            if (_workerCount <= DesiredSlots) return false;
-            _workerCount--;
-            return true;
-        }
     }
 
     public async Task StopAsync()
@@ -162,29 +154,84 @@ public sealed class TransferEngine : IAsyncDisposable
     {
         while (!stop.IsCancellationRequested)
         {
-            if (TryRetireWorker()) return;
-            var item = _queue.TakeNext(HasFreeConnections);
-            if (item is null)
+            QueueItem? item;
+            bool finishBatch;
+            lock (_workerLock)
             {
-                if (Volatile.Read(ref _busyWorkers) == 0 && !_queue.HasPendingWork())
+                if (stop.IsCancellationRequested) return;
+                if (_workerCount > DesiredSlots)
                 {
-                    // Several workers can get here; the first one completes the run.
-                    if (TryEndRun(stop) is { } run)
-                        _ = Task.Run(() => OnCompletedAsync(run), CancellationToken.None);
+                    _workerCount--;
                     return;
                 }
+                item = _finishingBatch ? null : _queue.TakeNext(HasFreeConnections);
+                if (item is not null) Interlocked.Increment(ref _busyWorkers);
+                finishBatch = item is null && !_finishingBatch &&
+                    Volatile.Read(ref _busyWorkers) == 0 && !_queue.HasPendingWork();
+                if (finishBatch) _finishingBatch = true;
+            }
+            if (finishBatch)
+            {
+                StoppedRun? run = null;
+                try
+                {
+                    await FinishDownloadsAsync(stop).ConfigureAwait(false);
+                    lock (_workerLock)
+                    {
+                        if (!stop.IsCancellationRequested && !_queue.HasPendingWork()) run = EndRun();
+                    }
+                }
+                catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+                finally
+                {
+                    // A restarted run waits for the old post-processor to release its files.
+                    lock (_workerLock) _finishingBatch = false;
+                    Wake();
+                }
+                if (run is null) continue;
+                _ = Task.Run(() => OnCompletedAsync(run), CancellationToken.None);
+                return;
+            }
+            if (item is null)
+            {
                 try { await _signal.WaitAsync(TimeSpan.FromSeconds(1), stop).ConfigureAwait(false); }
                 catch (OperationCanceledException) { return; }
                 continue;
             }
 
-            Interlocked.Increment(ref _busyWorkers);
             try { await ProcessAsync(item, stop).ConfigureAwait(false); }
             finally
             {
                 Interlocked.Decrement(ref _busyWorkers);
                 Wake();
             }
+        }
+    }
+
+    private async Task FinishDownloadsAsync(CancellationToken stop)
+    {
+        var settings = _settings.Current;
+        if (_finishedDownloads.IsEmpty) return;
+        if (!settings.HasDownloadAddIns)
+        {
+            _finishedDownloads.Clear();
+            return;
+        }
+        // A failed or paused download can leave a partial file at its final path.
+        var blocked = _queue.Snapshot()
+            .Where(i => i.Kind == TransferKind.Download && i.Target.IsLocal &&
+                i.Status is QueueStatus.Pending or QueueStatus.Running or QueueStatus.Paused or QueueStatus.Failed)
+            .Select(i => i.IsDirectory ? i.Target.Path : Path.GetDirectoryName(i.Target.Path))
+            .Where(p => p is not null && Path.IsPathFullyQualified(p))
+            .Select(p => Path.TrimEndingDirectorySeparator(p!)).ToHashSet(DownloadPostProcessor.PathComparer);
+        foreach (var folder in _finishedDownloads.ToArray().GroupBy(
+                     e => Path.GetDirectoryName(e.Value)!, DownloadPostProcessor.PathComparer))
+        {
+            stop.ThrowIfCancellationRequested();
+            if (blocked.Contains(folder.Key)) continue;
+            await DownloadPostProcessor.RunAsync(folder.Key, folder.Select(e => e.Value).ToArray(),
+                settings, (message, error) => PostDownloadMessage?.Invoke(message, error), stop).ConfigureAwait(false);
+            foreach (var entry in folder) _finishedDownloads.TryRemove(entry.Key, out _);
         }
     }
 
@@ -392,6 +439,8 @@ public sealed class TransferEngine : IAsyncDisposable
             var check = SfvVerifier.VerifyAgainstSiblingSfv(target.Path);
             if (check == false) throw new InvalidOperationException(Lang.T("CRC-Prüfung (SFV) fehlgeschlagen", "CRC check (SFV) failed"));
         }
+        if (_settings.Current.HasDownloadAddIns)
+            _finishedDownloads[item.Id] = Path.GetFullPath(target.Path);
         return null;
     }
 

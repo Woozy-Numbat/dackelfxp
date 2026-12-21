@@ -279,9 +279,11 @@ internal sealed class ShellSession(SshClient ssh, Encoding encoding, TimeSpan ti
     private static SftpErrorException Failure(string verb, string error)
     {
         if (IsNotFound(error))
-            return new SftpErrorException(Lang.T($"'{verb}': Datei oder Verzeichnis nicht gefunden", $"'{verb}': no such file or directory"), true);
+            return new SftpErrorException(Lang.T($"'{verb}': Datei oder Verzeichnis nicht gefunden", $"'{verb}': no such file or directory"), true)
+                { IsPathUnavailable = true };
         if (error.Contains("Permission denied", StringComparison.OrdinalIgnoreCase))
-            return new SftpErrorException(Lang.T($"'{verb}': Zugriff verweigert", $"'{verb}': permission denied"), true);
+            return new SftpErrorException(Lang.T($"'{verb}': Zugriff verweigert", $"'{verb}': permission denied"), true)
+                { IsPathUnavailable = true };
         var reason = LastLine(error) is { Length: > 0 } line ? line : Lang.T("Befehl fehlgeschlagen", "command failed");
         return new SftpErrorException($"'{verb}': {reason}", false);
     }

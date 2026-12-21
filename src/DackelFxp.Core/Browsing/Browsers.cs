@@ -145,6 +145,7 @@ public sealed class RemoteBrowser(ConnectionManager connections, Site site) : IB
     {
         await using var conn = await connections.RentAsync(site, ct).ConfigureAwait(false);
         if (!string.IsNullOrWhiteSpace(site.RemotePath)) return site.RemotePath;
+        if (conn.Client is FtpClient ftp) return ftp.LoginDirectory;
         return await conn.Client.GetWorkingDirectoryAsync(ct).ConfigureAwait(false);
     }
 

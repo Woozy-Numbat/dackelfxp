@@ -27,6 +27,21 @@ internal static class RecursiveListing
         if (root.Length == 0) root = "/";
         if (!IsSafePath(root)) throw new UnsafeEntryNameException(root);
 
+        if (client is FtpClient ftp)
+        {
+            try
+            {
+                var (lines, truncated) = await ftp.ListRecursiveRawAsync(ct).ConfigureAwait(false);
+                if (ParseRecursiveReply(root, lines, ftp.Options.TimeZoneOffset, truncated, ct) is { } fast)
+                    return fast;
+            }
+            catch (Exception ex) when (ex is FtpCommandException { Reply.IsPermanentError: true } or
+                FtpCommandException { Reply.Code: 450 } or OverflowException or ArgumentOutOfRangeException)
+            {
+                // A server can reject LIST options or return a listing we cannot interpret.
+            }
+        }
+
         var results = new List<RecursiveListingEntry>();
         var seen = new HashSet<string>(StringComparer.Ordinal) { root };
         var pending = new Stack<string>();
@@ -64,6 +79,43 @@ internal static class RecursiveListing
                 if (entry.IsDirectory) pending.Push(child);
             }
         }
+        return new(results, partial);
+    }
+
+    internal static RecursiveListingResult? ParseRecursiveReply(string root, IEnumerable<string> lines,
+        TimeSpan offset, bool partial, CancellationToken ct)
+    {
+        var results = new List<RecursiveListingEntry>();
+        var directories = new HashSet<string>(StringComparer.Ordinal) { root };
+        var sections = new HashSet<string>(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var directory = root;
+        var now = DateTime.Now;
+        foreach (var line in lines)
+        {
+            ct.ThrowIfCancellationRequested();
+            if (string.IsNullOrWhiteSpace(line) || line.StartsWith("total ", StringComparison.OrdinalIgnoreCase)) continue;
+            if (FtpListParser.ParseLine(line, now) is { } item)
+            {
+                if (item.Name is "." or ".." || item.Type == FtpItemType.Link) continue;
+                if (!EntryName.IsSafeRemote(item.Name)) return null;
+                var path = FtpPath.Combine(directory, item.Name);
+                if (!seen.Add(path)) continue;
+                if (results.Count == MaxEntries) return new(results, true);
+                results.Add(new(path, item.IsDirectory, item.Size, item.Modified is { } modified ? modified + offset : null));
+                if (item.IsDirectory) directories.Add(path);
+                continue;
+            }
+            if (!line.EndsWith(':')) return null;
+            var section = line[..^1];
+            var next = section == "." ? root : section.StartsWith("./", StringComparison.Ordinal)
+                ? FtpPath.Combine(root, section[2..]) : section;
+            if (!directories.Contains(next) || !sections.Add(next)) return null;
+            directory = next;
+        }
+        // A normal, nonrecursive LIST reply may be returned when the options are silently ignored.
+        if (sections.Count == 0 || !partial && directories.Any(path => path != root && !sections.Contains(path)))
+            return null;
         return new(results, partial);
     }
 }

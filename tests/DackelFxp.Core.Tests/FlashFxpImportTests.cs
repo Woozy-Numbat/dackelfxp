@@ -86,6 +86,66 @@ public sealed class FlashFxpImportTests
     }
 
     [Fact]
+    public void Bookmarks_Match_Existing_Sites_By_Name_And_Group_And_Survive_Reload()
+    {
+        var bookmarks = FlashFxpImport.ReadBookmarks(Fixture("Bookmarks.dat"));
+        var entry = Assert.Single(bookmarks.Bookmarks);
+        Assert.Equal(0, bookmarks.Invalid);
+        Assert.Equal("Grüße ／ Slash", entry.Group);
+        Assert.Equal("München-Umlaute", entry.SiteName);
+        Assert.Equal("Lesezeichen Ü1", entry.Name);
+        Assert.Equal("/pub/incoming", entry.RemotePath);
+        Assert.Equal(@"C:\Temp\Bookmarks", entry.LocalPath);
+
+        var root = Directory.CreateTempSubdirectory();
+        try
+        {
+            var store = new SiteStore(new AppPaths(root.FullName));
+            store.Load();
+            var importedSites = FlashFxpImport.Read(Fixture("Sites-export.ftp")).Sites;
+            var imported = importedSites.Single(site => site.Name == entry.SiteName);
+            store.ImportFlashFxp([imported]);
+            var matched = Assert.Single(store.Sites);
+            var other = new Site { Name = entry.SiteName, Group = "Different group" };
+            store.AddOrUpdate(other);
+            var ambiguous = new Site { Name = "Duplicate", Group = entry.Group };
+            store.AddOrUpdate(ambiguous);
+            store.AddOrUpdate(new Site { Name = ambiguous.Name, Group = ambiguous.Group });
+            var before = matched.Password;
+            var selection = new[] { entry, entry with { Name = entry.Name.ToUpperInvariant(), RemotePath = "/unchanged" },
+                entry with { SiteName = "Missing" }, entry with { SiteName = ambiguous.Name } };
+
+            Assert.Equal((1, 1, 1, 1), store.ImportFlashFxpBookmarks(selection));
+            Assert.Single(matched.Bookmarks);
+            store.Load();
+            Assert.Equal(before, store.Find(matched.Id)!.Password);
+            var bookmark = Assert.Single(store.Find(matched.Id)!.Bookmarks);
+            Assert.Equal(entry.RemotePath, bookmark.RemotePath);
+            Assert.Equal(entry.LocalPath, bookmark.LocalPath);
+            Assert.Empty(store.Find(other.Id)!.Bookmarks);
+            Assert.Empty(store.Find(ambiguous.Id)!.Bookmarks);
+            Assert.Equal((0, 1, 0, 0), store.ImportFlashFxpBookmarks(bookmarks.Bookmarks));
+        }
+        finally { root.Delete(recursive: true); }
+    }
+
+    [Fact]
+    public void Bookmarks_Read_Remote_Only_And_Local_Only_Paths_And_Skip_Invalid_Rows()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, "[UTF8/MIXED]\n[Site]\nRemote=/folder=a\nLocal=\u0001C:\\Files\nInvalid=\u0001\nControl=/bad\0path\u0001\n");
+            var preview = FlashFxpImport.ReadBookmarks(path);
+            Assert.Equal(2, preview.Invalid);
+            Assert.Collection(preview.Bookmarks,
+                bookmark => Assert.Equal(new FlashFxpBookmark("", "Site", "Remote", "/folder=a", null), bookmark),
+                bookmark => Assert.Equal(new FlashFxpBookmark("", "Site", "Local", "", @"C:\Files"), bookmark));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void Rejects_Protected_Site_File_And_External_Xml_Entities()
     {
         Assert.Throws<XmlException>(() => FlashFxpImport.Read(Fixture("Sites-password-protected.dat")));

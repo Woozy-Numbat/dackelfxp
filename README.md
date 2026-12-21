@@ -20,7 +20,7 @@ Modeled after FlashFXP: two browser panes, site manager, transfer queue and site
 - **Data connections:** PASV, EPSV, PORT, EPRT, port range and external IP for active mode (*Settings → Connection*), NAT correction for private PASV addresses
 - **Listings:** MLSD, `LIST -al`, `STAT -l`; parsers for Unix (incl. glftpd/drftpd), Windows/IIS and MLSD; time zone and character set per site
 - **Recursive search:** searches all subfolders of a site (context menu or `LIST -AR` in the command line); open folders, download or queue files straight from the results
-- **FlashFXP import** (site manager): sites from a `.ftp` export or `Sites.dat`, with a preview to pick single sites or folders; existing sites are kept
+- **FlashFXP import** (site manager): pick sites or folders from a `.ftp` export or `Sites.dat`. Select `Bookmarks.dat` using the same **Import FlashFXP…** button to add bookmarks to saved sites with a matching name and group. Existing bookmarks are kept.
 - **Site to site through this computer:** FXP needs two FTP servers. If one side is SFTP or has direct FXP switched off in the site manager, the data runs through DackelFXP instead (download and upload at the same time, with byte progress and resume); a notice explains this before the first such transfer
 - **Queue:** download, upload and FXP, folders are expanded recursively, several parallel slots, retries with delay, speed limits (global, and per site for download and upload), save and load, pause, reorder
 - **File exists:** separate rules for a smaller, equal or larger target (resume, skip, overwrite, rename, ask)
@@ -30,7 +30,21 @@ Modeled after FlashFXP: two browser panes, site manager, transfer queue and site
 - **Command line** below the log: raw and custom commands to the site of the left or right pane; replies appear in the log (history with ↑/↓, completion with Tab). The *Commands* menu offers common FTP commands and the saved ones; `LIST`, `NLST` and `MLSD` open their output in a window
 - **Security:** passwords encrypted with AES-GCM, optionally protected by a master password (PBKDF2); file names from a server listing are validated before anything is written locally, so a malicious server cannot place files outside the target folder
 - **Updates:** looks for a new version on startup (at most once a day, can be switched off under *Settings → General*) or via *Help → Check for updates*. On Windows DackelFXP replaces its own `.exe` after comparing the SHA-256 checksum, on Linux and macOS it opens the download page. The check asks the GitHub API and sends no data about you or your sites
-- **UI:** drag & drop between panes and from the system file manager, bookmarks, filter, colored protocol log per connection, dark/light theme, each also in a high-contrast variant, configurable font (default Consolas) and list font size, optional "sort all links on top", German/English (switchable live under *Tools → Language*)
+- **UI:** drag & drop between panes and from the system file manager, bookmarks, filter, colored protocol log per connection, dark/light theme, each also in a high-contrast variant, configurable font (default Consolas) and list font size, optional "sort all links on top". German, English, Spanish, Japanese and Russian are available under *Tools → Language*. Untranslated text uses English.
+
+New profiles follow the operating system's display language when supported and otherwise start in German. Choose a specific language or return to *System language* under *Settings → General*. When the system language is unavailable, *Suggest a language* opens a GitHub draft that you can review before submitting.
+
+### Search a server
+
+Press **Ctrl+F** or open **Tools → Search server**. Search the current tree, enter another start folder, or choose **Server root** to scan from `/`. Filter the results by a name, partial word, extension such as `.rar`, or a wildcard such as `*.mkv`. Use `*.rar;*.zip` to look for either extension. FTP and FTPS use a single recursive listing when the server supports it. SFTP and servers that ignore recursive listing are scanned one folder at a time.
+
+To reuse results after reconnecting, enable **Save the last server search index per site** in **Settings → General**. DackelFXP saves the last complete tree in the encrypted profile and refreshes it when you reopen search. A completed refresh reflects additions and deletions.
+
+### After download
+
+7-Zip extraction and PAR2 verification and repair are available as optional add-ins. Import the chosen `.dackeladdon` file in *Settings → Add-ins*, select the installed tool, and enable it. The [add-ins README](packaging/add-ins/README.md) covers installation on Windows, Linux, and macOS.
+
+Processing starts when the queue drains. Folders with paused or failed downloads are deferred. ZIP, 7z and RAR archives are tested before extraction, including recognized numbered volume sets. PAR2 recovery runs first when enabled and supports sets with files in one folder. Repaired data and extracted files go into separate `.repaired` and `.extracted` folders. Originals are kept. Results appear in the log, and an existing extraction folder is left intact.
 
 ## Keyboard shortcuts
 
@@ -116,7 +130,7 @@ tools/                Dev FTP server, icon generator, release script
 - Raw and custom commands (`SITE ...`) only work on FTP sites
 - Secure FXP (SSCN/CPSV) is tested against the built-in test server, but not against real glftpd/drftpd/ioFTPD servers
 - FXP transfers show no byte progress, only the elapsed time (the data flows directly between the servers)
-- FlashFXP import: no password-protected files, bookmarks from `Bookmarks.dat` or client certificates; passwords are only taken from a `.ftp` export, sites from `Sites.dat` ask for them on connect
+- FlashFXP import: no password-protected files or client certificates; passwords are only taken from a `.ftp` export, sites from `Sites.dat` ask for them on connect
 
 ## Security
 

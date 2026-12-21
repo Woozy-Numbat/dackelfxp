@@ -35,6 +35,7 @@ public sealed class FakeFtpServer : IAsyncDisposable
     public bool SupportsSscn { get; set; } = true;
     public bool SupportsCpsv { get; set; } = true;
     public bool SupportsMlsd { get; set; } = true;
+    public string? RecursiveListReply { get; set; }
     public bool RequirePret { get; set; }
     /// <summary>Directories that can be entered, but refuse a listing with 450.</summary>
     public ConcurrentDictionary<string, bool> UnlistableDirectories { get; } = new();
@@ -400,6 +401,11 @@ public sealed class FakeFtpServer : IAsyncDisposable
                 {
                     case "LIST":
                     case "MLSD":
+                        if (verb == "LIST" && arg == "-alR" && server.RecursiveListReply is { } recursive)
+                        {
+                            await data.WriteAsync(Encoding.UTF8.GetBytes(recursive), ct);
+                            break;
+                        }
                         var sb = new StringBuilder();
                         foreach (var dir in server.Directories.Keys.Where(d => d != path && ParentOf(d) == path))
                             sb.Append(verb == "MLSD" ? $"type=dir;modify=20260101120000; {Name(dir)}\r\n" : $"drwxr-xr-x   2 user group 0 Jan  1  2026 {Name(dir)}\r\n");

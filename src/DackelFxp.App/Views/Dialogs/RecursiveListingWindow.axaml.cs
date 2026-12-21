@@ -16,14 +16,19 @@ public partial class RecursiveListingWindow : Window
 
     public RecursiveListingWindow() => InitializeComponent();
 
-    public RecursiveListingWindow(string title, RecursiveListingResult output, Func<string, Task> navigate,
+    public RecursiveListingWindow(string title, RecursiveListingViewModel model, Func<string, Task> navigate,
         Func<RecursiveListingEntry, bool, Window, Task> download) : this()
     {
         Title = title;
         _navigate = navigate;
         _download = download;
-        DataContext = new RecursiveListingViewModel(output);
-        Opened += (_, _) => SearchBox.Focus();
+        DataContext = model;
+        Opened += async (_, _) =>
+        {
+            SearchBox.Focus();
+            await model.RefreshCommand.ExecuteAsync(null);
+        };
+        Closed += (_, _) => model.RefreshCommand.Cancel();
     }
 
     private void ShowFileActions(object? sender, ContextRequestedEventArgs e)

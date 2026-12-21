@@ -50,6 +50,7 @@ public sealed class FtpClient : IRemoteClient
     public string? WelcomeMessage { get; private set; }
     public string? SystemType { get; private set; }
     public string WorkingDirectory { get; private set; } = "/";
+    public string LoginDirectory { get; private set; } = "/";
     public IReadOnlySet<string> Features => _features;
     public DateTimeOffset LastActivity { get; private set; } = DateTimeOffset.Now;
 
@@ -140,6 +141,7 @@ public sealed class FtpClient : IRemoteClient
         foreach (var command in Options.LoginCommands)
             await _control.ExecuteCollectAsync(command, TimeSpan.FromMilliseconds(400), ct).ConfigureAwait(false);
         await RefreshWorkingDirectoryCoreAsync(ct).ConfigureAwait(false);
+        LoginDirectory = WorkingDirectory;
     }
 
     private async Task LoginCoreAsync(CancellationToken ct)
@@ -540,18 +542,30 @@ public sealed class FtpClient : IRemoteClient
         }
     }
 
-    private async Task<List<string>> ReadListingCoreAsync(string command, CancellationToken ct)
+    public Task<(List<string> Lines, bool IsPartial)> ListRecursiveRawAsync(CancellationToken ct = default) =>
+        RunAsync(() => WithTlsFallbackAsync(() => ReadListingDataAsync("LIST -alR", ct, 16 * 1024 * 1024), ct), ct);
+
+    private async Task<List<string>> ReadListingCoreAsync(string command, CancellationToken ct) =>
+        (await ReadListingDataAsync(command, ct, long.MaxValue).ConfigureAwait(false)).Lines;
+
+    private async Task<(List<string> Lines, bool IsPartial)> ReadListingDataAsync(string command, CancellationToken ct, long maxChars)
     {
         await SetBinaryCoreAsync(false, ct).ConfigureAwait(false);
         await using var channel = await OpenDataChannelCoreAsync(command, ct).ConfigureAwait(false);
         var lines = new List<string>();
+        long count = 0;
+        var partial = false;
         try
         {
             await StartDataTransferCoreAsync(channel, command, ct).ConfigureAwait(false);
             using (var reader = new StreamReader(channel.Stream, _control.Encoding, false, 16 * 1024, leaveOpen: true))
             {
                 while (await reader.ReadLineAsync(ct).ConfigureAwait(false) is { } line)
-                    lines.Add(line);
+                {
+                    count += line.Length + 1L;
+                    if (count <= maxChars) lines.Add(line);
+                    else partial = true;
+                }
             }
             await channel.CloseAsync().ConfigureAwait(false);
             await FinishDataTransferCoreAsync(command, ct).ConfigureAwait(false);
@@ -561,7 +575,7 @@ public sealed class FtpClient : IRemoteClient
             await AbortAfterCancelAsync().ConfigureAwait(false);
             throw;
         }
-        return lines;
+        return (lines, partial);
     }
 
     // ---------------------------------------------------------------- transfers

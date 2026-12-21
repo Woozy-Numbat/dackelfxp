@@ -28,14 +28,14 @@
       </StackPanel>
       <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right">
         <Button Content="{DynamicResource Btn_Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding HasSite}" />
-        <Button Content="{DynamicResource Site_ConnectLeft}" Command="{Binding ConnectLeftCommand}" IsEnabled="{Binding HasSite}" />
-        <Button Content="{DynamicResource Site_ConnectRight}" Command="{Binding ConnectRightCommand}" IsEnabled="{Binding HasSite}" IsDefault="True" />
+        <Button Content="{DynamicResource Site_ConnectLeft}" Command="{Binding ConnectLeftCommand}" IsEnabled="{Binding HasSite}" IsDefault="{Binding !DefaultRightPane}" />
+        <Button Content="{DynamicResource Site_ConnectRight}" Command="{Binding ConnectRightCommand}" IsEnabled="{Binding HasSite}" IsDefault="{Binding DefaultRightPane}" />
         <Button Content="{DynamicResource Btn_Close}" Command="{Binding CancelCommand}" IsCancel="True" />
       </StackPanel>
     </DockPanel>
 
     <Grid ColumnDefinitions="260,8,*">
-      <TreeView ItemsSource="{Binding Roots}" SelectedItem="{Binding SelectedNode}">
+      <TreeView ItemsSource="{Binding Roots}" SelectedItem="{Binding SelectedNode}" DoubleTapped="OnSiteDoubleTapped">
         <TreeView.ItemContainerTheme>
           <ControlTheme TargetType="TreeViewItem" BasedOn="{StaticResource {x:Type TreeViewItem}}" x:DataType="vm:SiteTreeNode">
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />

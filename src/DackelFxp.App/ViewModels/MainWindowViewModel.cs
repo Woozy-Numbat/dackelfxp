@@ -26,7 +26,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         Left.Other = Right;
         Right.Other = Left;
         Left.RecursiveDownloadHandler = Right.RecursiveDownloadHandler = DownloadFromListingAsync;
-        Left.IsActive = true;
+        Right.IsActive = services.Settings.Current.LastActivePaneRight;
+        Left.IsActive = !Right.IsActive;
         Left.ShowLog = Right.ShowLog = () => BottomTabIndex = 1;
         Queue = new QueueViewModel(services);
         Log = new LogViewModel(services);
@@ -65,13 +66,20 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>0 = queue, 1 = log.</summary>
     [ObservableProperty] public partial int BottomTabIndex { get; set; }
 
-    public bool IsGerman => Lang.German;
+    public bool IsGerman => Lang.Code == "de";
+    public bool IsEnglish => Lang.Code == "en";
+    public bool IsSpanish => Lang.Code == "es";
+    public bool IsJapanese => Lang.Code == "ja";
+    public bool IsRussian => Lang.Code == "ru";
     public IReadOnlyList<Site> Sites => _services.Sites.Sites.OrderBy(s => s.Group).ThenBy(s => s.Name).ToList();
 
     public BrowserPaneViewModel ActivePane => Left.IsActive ? Left : Right;
 
     private BrowserPaneViewModel? CommandPane => ActivePane.IsRemote ? ActivePane
         : ActivePane.Other is { IsRemote: true } other ? other : null;
+
+    [RelayCommand]
+    private void SearchServer() => CommandPane?.SearchRecursivelyCommand.Execute(null);
 
     public IReadOnlyList<FtpCommandInfo> BuiltInCommands => CommandPane?.Site?.Protocol switch
     {
@@ -97,6 +105,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         Left.IsActive = pane == Left;
         Right.IsActive = pane == Right;
+        _services.Settings.Current.LastActivePaneRight = Right.IsActive;
         OnPropertyChanged(nameof(ActivePane));
         RefreshCommandMenu();
     }
@@ -119,9 +128,10 @@ public sealed partial class MainWindowViewModel : ObservableObject
         }
 
         FileEntryViewModel.SortLinksOnTop = _services.Settings.Current.SortLinksOnTop;
-        var lastLocal = _services.Settings.Current.LastLocalPath;
-        await Left.InitializeLocalAsync(lastLocal);
-        await Right.InitializeLocalAsync(lastLocal);
+        var settings = _services.Settings.Current;
+        await Task.WhenAll(
+            Left.InitializeLocalAsync(settings.RememberLastLocalFolders ? settings.LastLeftLocalPath ?? settings.LastLocalPath : null),
+            Right.InitializeLocalAsync(settings.RememberLastLocalFolders ? settings.LastRightLocalPath ?? settings.LastLocalPath : null));
         Left.NotifySitesChanged();
         Right.NotifySitesChanged();
         OnPropertyChanged(nameof(Sites));
@@ -304,9 +314,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand]
     private async Task OpenSiteManagerAsync()
     {
-        var vm = new SiteManagerViewModel(_services);
+        var vm = new SiteManagerViewModel(_services, defaultRightPane: ActivePane == Right);
         var result = await _services.Dialogs.ShowDialogAsync<SiteManagerResult?>(new SiteManagerWindow { DataContext = vm });
-        if (result is { } r) await (r.RightPane ? Right : Left).ConnectAsync(r.Site);
+        if (result is not { } connection) return;
+        var pane = connection.RightPane ? Right : Left;
+        Activate(pane);
+        await pane.ConnectAsync(connection.Site);
     }
 
     [RelayCommand]
@@ -406,13 +419,17 @@ public sealed partial class MainWindowViewModel : ObservableObject
     {
         _services.Settings.Current.Language = code;
         _services.Settings.Save();
-        Lang.Code = code;
+        _services.ApplyLanguagePreference();
     }
 
     private void OnLanguageChanged()
     {
         App.ApplyLanguage();
         OnPropertyChanged(nameof(IsGerman));
+        OnPropertyChanged(nameof(IsEnglish));
+        OnPropertyChanged(nameof(IsSpanish));
+        OnPropertyChanged(nameof(IsJapanese));
+        OnPropertyChanged(nameof(IsRussian));
         Left.RefreshTexts();
         Right.RefreshTexts();
         Queue.RefreshTexts();
@@ -433,7 +450,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         CommandBar.RefreshCustomCommands();
         Queue.RefreshSettings();
         ApplySortSettings();
-        Lang.Code = _services.Settings.Current.Language;
+        _services.ApplyLanguagePreference();
     }
 
     private StatisticsWindow? _statisticsWindow;
@@ -510,7 +527,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
 
     [RelayCommand]
     private Task AboutAsync() => _services.Dialogs.ShowMessageAsync(Lang.T("Über DackelFXP", "About DackelFXP"),
-        $"DackelFXP {typeof(MainWindowViewModel).Assembly.GetName().Version?.ToString(3)} – FTP/FTPS/FXP-Client\n.NET {Environment.Version}, {System.Runtime.InteropServices.RuntimeInformation.OSDescription}\n\n" +
+        $"DackelFXP {Program.DisplayVersion} – FTP/FTPS/SFTP/FXP\n.NET {Environment.Version}, {System.Runtime.InteropServices.RuntimeInformation.OSDescription}\n\n" +
         Lang.T("Unterstützt: FTP, FTPS (explizit/implizit), Secure FXP (SSCN/CPSV), PRET, MLSD/STAT -l, Queue, Skiplisten, Planer.", "Supports: FTP, FTPS (explicit/implicit), secure FXP (SSCN/CPSV), PRET, MLSD/STAT -l, queue, skiplists, scheduler."));
 
     [RelayCommand]

@@ -1,0 +1,339 @@
+# English	Spanish	Japanese	Russian
+Cancel	Cancelar	キャンセル	Отмена
+Recursive search…	Búsqueda recursiva…	再帰検索…	Рекурсивный поиск…
+Search server…	Buscar en el servidor…	サーバーを検索…	Поиск на сервере…
+Search server	Buscar en el servidor	サーバーを検索	Поиск на сервере
+Name, partial word, or extension (e.g. *.rar;*.zip)	Nombre, palabra parcial o extensión (p. ej. *.rar;*.zip)	名前、部分一致、拡張子（例: *.rar;*.zip）	Имя, часть слова или расширение (например, *.rar;*.zip)
+Start folder	Carpeta inicial	開始フォルダー	Начальная папка
+Server root	Raíz del servidor	サーバーのルート	Корень сервера
+Scan folder	Explorar carpeta	フォルダーをスキャン	Сканировать папку
+Save the last server search index per site	Guardar el último índice de búsqueda de cada sitio	サイトごとの最新検索インデックスを保存	Сохранять последний индекс поиска для каждого сайта
+Searching server…	Buscando en el servidor…	サーバーを検索中…	Поиск на сервере…
+Search canceled.	Búsqueda cancelada.	検索をキャンセルしました。	Поиск отменён.
+Search paths	Buscar rutas	パスを検索	Поиск по путям
+Download now	Descargar ahora	今すぐダウンロード	Скачать сейчас
+Queue download	Poner descarga en cola	ダウンロードをキューに追加	Добавить загрузку в очередь
+Double-click a folder to open it	Haz doble clic en una carpeta para abrirla	フォルダーをダブルクリックして開きます	Дважды щёлкните папку, чтобы открыть её
+Clear	Limpiar	クリア	Очистить
+Close	Cerrar	閉じる	Закрыть
+Connect	Conectar	接続	Подключиться
+Duplicate	Duplicar	複製	Дублировать
+New	Nuevo	新規	Создать
+Remove	Quitar	削除	Удалить
+Save	Guardar	保存	Сохранить
+Save...	Guardar…	保存…	Сохранить…
+Ask for parameter %1 when running	Pedir el parámetro %1 al ejecutar	実行時にパラメーター %1 を入力	Запрашивать параметр %1 при запуске
+Custom commands	Comandos personalizados	カスタムコマンド	Пользовательские команды
+_Commands	_Comandos	コマンド	_Команды
+Built-in commands	Comandos integrados	組み込みコマンド	Встроенные команды
+FTP command library	Biblioteca de comandos FTP	FTP コマンドライブラリ	Библиотека команд FTP
+Choose an FTP command	Seleccionar un comando FTP	FTP コマンドを選択	Выберите команду FTP
+Insert	Insertar	挿入	Вставить
+Placeholders: %p = path of the selection, %f = file name, %d = current directory, %s = site name, %1 = prompted parameter.	Variables: %p = ruta seleccionada, %f = nombre de archivo, %d = directorio actual, %s = nombre del sitio, %1 = parámetro solicitado.	変数: %p = 選択項目のパス、%f = ファイル名、%d = 現在のディレクトリ、%s = サイト名、%1 = 入力パラメーター。	Подстановки: %p — путь выделенного элемента, %f — имя файла, %d — текущий каталог, %s — имя сайта, %1 — запрашиваемый параметр.
+Commands (one per line)	Comandos (uno por línea)	コマンド（1 行に 1 件）	Команды (по одной на строку)
+FTP command, e.g. SITE WHO (Enter = send, ↑/↓ = history)	Comando FTP, p. ej. SITE WHO (Intro = enviar, ↑/↓ = historial)	FTP コマンド（例: SITE WHO、Enter で送信、↑/↓ で履歴）	Команда FTP, например SITE WHO (Enter — отправить, ↑/↓ — история)
+Send	Enviar	送信	Отправить
+Pane whose site receives the command	Panel del sitio que recibirá el comando	コマンドを送るサイトのペイン	Панель сайта, которому будет отправлена команда
+Date	Fecha	日付	Дата
+Applies to	Se aplica a	適用先	Область действия
+Name	Nombre	名前	Имя
+Owner	Propietario	所有者	Владелец
+Pattern	Patrón	パターン	Шаблон
+Permissions	Permisos	権限	Права доступа
+Priority	Prioridad	優先度	Приоритет
+Progress	Progreso	進捗	Ход выполнения
+Size	Tamaño	サイズ	Размер
+Source	Origen	転送元	Источник
+Target	Destino	転送先	Назначение
+Change permissions (CHMOD)	Cambiar permisos (CHMOD)	権限を変更（CHMOD）	Изменить права (CHMOD)
+Delete	Eliminar	削除	Удалить
+New folder	Nueva carpeta	新しいフォルダー	Новая папка
+Add to queue	Añadir a la cola	キューに追加	Добавить в очередь
+Refresh	Actualizar	更新	Обновить
+Rename	Renombrar	名前を変更	Переименовать
+Send command...	Enviar comando…	コマンドを送信…	Отправить команду…
+Transfer	Transferir	転送	Передать
+Verify SFV	Verificar SFV	SFV を検証	Проверить SFV
+View / edit	Ver / editar	表示・編集	Просмотр / правка
+Fr	Vi	金	Пт
+Mo	Lu	月	Пн
+Sa	Sá	土	Сб
+Su	Do	日	Вс
+Th	Ju	木	Чт
+Tu	Ma	火	Вт
+We	Mi	水	Ср
+Target has the same size	El destino tiene el mismo tamaño	転送先のサイズが同じ	Размер совпадает
+Resume continues from the existing size (REST). Ask prompts every time.	Reanudar continúa desde el tamaño actual (REST). Preguntar pide confirmación cada vez.	「再開」は既存サイズから続行します（REST）。「確認」は毎回確認します。	«Возобновить» продолжает с текущего размера (REST). «Спросить» запрашивает решение каждый раз.
+Target is larger	El destino es más grande	転送先の方が大きい	Файл назначения больше
+Target is smaller	El destino es más pequeño	転送先の方が小さい	Файл назначения меньше
+Enabled	Activado	有効	Включено
+Ident server	Servidor Ident	Ident サーバー	Сервер Ident
+Action	Acción	操作	Действие
+Active	Activo	アクティブ	Активно
+Password	Contraseña	パスワード	Пароль
+User	Usuario	ユーザー	Пользователь
+Auto scroll	Desplazamiento automático	自動スクロール	Автопрокрутка
+About DackelFXP	Acerca de DackelFXP	DackelFXP について	О программе DackelFXP
+Check for updates...	Buscar actualizaciones…	更新を確認…	Проверить обновления…
+Clear comparison	Borrar comparación	比較を解除	Сбросить сравнение
+Clear queue	Vaciar la cola	キューをクリア	Очистить очередь
+Command line	Línea de comandos	コマンドライン	Командная строка
+Compare folders	Comparar carpetas	フォルダーを比較	Сравнить папки
+Connect to	Conectar a	接続先	Подключиться к
+Disconnect all	Desconectar todo	すべて切断	Отключить все
+Exit	Salir	終了	Выход
+_Help	_Ayuda	ヘルプ	_Справка
+Language / Sprache	Idioma / Language	言語 / Language	Язык / Language
+Load queue...	Cargar cola…	キューを読み込む…	Загрузить очередь…
+Master password...	Contraseña maestra…	マスターパスワード…	Мастер-пароль…
+_Queue	_Cola	キュー	_Очередь
+Queue differences (active pane)	Poner diferencias en cola (panel activo)	差分をキューに追加（アクティブなペイン）	Добавить различия в очередь (активная панель)
+Start	Iniciar	開始	Запустить
+Stop	Detener	停止	Остановить
+Quick connect...	Conexión rápida…	クイック接続…	Быстрое подключение…
+Remove finished	Quitar completados	完了項目を削除	Удалить завершённые
+Retry failed	Reintentar fallidos	失敗を再試行	Повторить неудачные
+Save queue...	Guardar cola…	キューを保存…	Сохранить очередь…
+Settings...	Configuración…	設定…	Настройки…
+Site manager...	Gestor de sitios…	サイトマネージャー…	Менеджер сайтов…
+_Sites	_Sitios	サイト	_Сайты
+_Statistics	_Estadísticas	統計	_Статистика
+_Tools	_Herramientas	ツール	_Инструменты
+Add bookmark	Añadir marcador	ブックマークを追加	Добавить закладку
+Back	Atrás	戻る	Назад
+Bookmarks	Marcadores	ブックマーク	Закладки
+Connect to site	Conectar al sitio	サイトに接続	Подключиться к сайту
+Disconnect	Desconectar	切断	Отключиться
+Filter	Filtro	フィルター	Фильтр
+Home folder	Carpeta de inicio	ホームフォルダー	Домашняя папка
+Local	Local	ローカル	Локальный
+Local file system	Sistema de archivos local	ローカルファイルシステム	Локальная файловая система
+Drive unavailable	Unidad no disponible	ドライブを利用できません	Диск недоступен
+Refresh (F5)	Actualizar (F5)	更新 (F5)	Обновить (F5)
+Parent folder (Backspace)	Carpeta superior (Retroceso)	親フォルダー（Backspace）	Родительская папка (Backspace)
+Move to bottom	Mover al final	一番下へ移動	В конец
+Move down	Mover hacia abajo	下へ移動	Переместить вниз
+Pause / abort	Pausar / cancelar	一時停止・中止	Пауза / отмена
+Retry	Reintentar	再試行	Повторить
+▶ Start	▶ Iniciar	▶ 開始	▶ Запустить
+■ Stop	■ Detener	■ 停止	■ Остановить
+Move to top	Mover al principio	一番上へ移動	В начало
+Move up	Mover hacia arriba	上へ移動	Переместить вверх
+History	Historial	履歴	История
+Date (once)	Fecha (una vez)	日付（1 回のみ）	Дата (однократно)
+yyyy-MM-dd, empty = today/next time	aaaa-MM-dd, vacío = hoy/próxima vez	yyyy-MM-dd、空欄なら今日または次回	гггг-ММ-дд, пусто — сегодня или в следующий раз
+Weekdays	Días de la semana	曜日	Дни недели
+Queue file	Archivo de cola	キューファイル	Файл очереди
+optional, loaded before starting	opcional, se carga antes de empezar	任意、開始前に読み込み	необязательно, загружается перед запуском
+Time (HH:mm)	Hora (HH:mm)	時刻（HH:mm）	Время (ЧЧ:мм)
+External IP (active mode)	IP externa (modo activo)	外部 IP（アクティブモード）	Внешний IP (активный режим)
+empty = automatic	vacío = automático	空欄なら自動	пусто — автоматически
+Ports (active mode)	Puertos (modo activo)	ポート（アクティブモード）	Порты (активный режим)
+After the queue	Al terminar la cola	キュー完了後	После завершения очереди
+Check for updates on startup (at most once a day, asks GitHub)	Buscar actualizaciones al inicio (una vez al día como máximo, consulta GitHub)	起動時に更新を確認（GitHub への問い合わせは 1 日 1 回まで）	Проверять обновления при запуске (запрос к GitHub не чаще раза в день)
+Transfer files before folders	Transferir archivos antes que carpetas	フォルダーよりファイルを先に転送	Передавать файлы перед папками
+Global speed limit (KB/s)	Límite global de velocidad (KB/s)	全体の速度制限（KB/s）	Общий предел скорости (КБ/с)
+Idle disconnect (min.)	Desconexión por inactividad (min)	アイドル切断（分）	Отключение при простое (мин)
+Language	Idioma	言語	Язык
+System language	Idioma del sistema	システムの言語	Язык системы
+Suggest a language	Sugerir un idioma	言語を提案	Предложить язык
+Your OS display language is unavailable: {0}.	El idioma de visualización del sistema no está disponible: {0}.	システムの表示言語には対応していません: {0}。	Язык интерфейса системы недоступен: {0}.
+Preserve timestamps (MFMT / local)	Conservar fechas de modificación (MFMT / local)	タイムスタンプを保持（MFMT・ローカル）	Сохранять время изменения (MFMT / локально)
+Parallel transfers	Transferencias simultáneas	並列転送数	Параллельные передачи
+Sort all links on top	Mostrar todos los enlaces arriba	すべてのリンクを上に表示	Показывать ссылки вверху
+Font	Fuente	フォント	Шрифт
+Font size (lists, log)	Tamaño de fuente (listas y registro)	フォントサイズ（一覧・ログ）	Размер шрифта (списки и журнал)
+Theme	Tema	テーマ	Тема
+Verify downloads against .sfv (CRC32)	Verificar descargas mediante .sfv (CRC32)	ダウンロードを .sfv で検証（CRC32）	Проверять загрузки по .sfv (CRC32)
+Clear control channel after login (CCC)	Dejar sin cifrar el canal de control tras iniciar sesión (CCC)	ログイン後に制御チャネルの暗号化を解除（CCC）	Снимать шифрование канала управления после входа (CCC)
+SHA-256 – set on first connect	SHA-256 — se guarda en la primera conexión	SHA-256 — 初回接続時に設定	SHA-256 — сохраняется при первом подключении
+Server certificate	Certificado del servidor	サーバー証明書	Сертификат сервера
+Client certificate	Certificado del cliente	クライアント証明書	Сертификат клиента
+Choose client certificate	Elegir certificado del cliente	クライアント証明書を選択	Выбрать сертификат клиента
+Optional: .pfx/.p12 or .pem with private key	Opcional: .pfx/.p12 o .pem con clave privada	任意: 秘密鍵付きの .pfx/.p12 または .pem	Необязательно: .pfx/.p12 или .pem с закрытым ключом
+Connect left	Conectar a la izquierda	左ペインで接続	Подключить слева
+Connect right	Conectar a la derecha	右ペインで接続	Подключить справа
+Data connection	Conexión de datos	データ接続	Соединение для данных
+Encoding	Codificación	文字エンコーディング	Кодировка
+Encryption	Cifrado	暗号化	Шифрование
+Host key	Clave del servidor	ホスト鍵	Ключ сервера
+Key file	Archivo de clave	鍵ファイル	Файл ключа
+Choose private key	Elegir clave privada	秘密鍵を選択	Выбрать закрытый ключ
+Optional: private key (OpenSSH or PuTTY .ppk)	Opcional: clave privada (OpenSSH o PuTTY .ppk)	任意: 秘密鍵（OpenSSH または PuTTY .ppk）	Необязательно: закрытый ключ (OpenSSH или PuTTY .ppk)
+Passphrase	Frase de contraseña	パスフレーズ	Парольная фраза
+Protocol	Protocolo	プロトコル	Протокол
+Group	Grupo	グループ	Группа
+Keep-alive (sec.)	Mantener conexión (s)	キープアライブ（秒）	Поддержание соединения (с)
+Local path	Ruta local	ローカルパス	Локальный путь
+Opened in the other pane on connect	Se abre en el otro panel al conectar	接続時にもう一方のペインで開きます	Открывается в другой панели при подключении
+Commands after login	Comandos tras iniciar sesión	ログイン後のコマンド	Команды после входа
+Max. connections	Máx. de conexiones	最大接続数	Макс. соединений
+New group	Nuevo grupo	新しいグループ	Новая группа
+New site	Nuevo sitio	新しいサイト	Новый сайт
+Notes	Notas	メモ	Заметки
+Replace private PASV addresses with the server IP (NAT)	Sustituir las direcciones PASV privadas por la IP del servidor (NAT)	PASV のプライベートアドレスをサーバー IP に置換（NAT）	Заменять частные адреса PASV на IP сервера (NAT)
+PASV side	Lado PASV	PASV 側	Сторона PASV
+Encrypt data connection (PROT P)	Cifrar la conexión de datos (PROT P)	データ接続を暗号化（PROT P）	Шифровать соединение для данных (PROT P)
+Remote start path	Ruta remota inicial	リモート開始パス	Начальный путь на сервере
+empty = home directory	vacío = directorio de inicio	空欄ならホームディレクトリ	пусто — домашний каталог
+Remove bookmark	Quitar marcador	ブックマークを削除	Удалить закладку
+Retries	Reintentos	再試行回数	Повторные попытки
+Delay (sec.)	Espera (s)	待機時間（秒）	Задержка (с)
+Select a site or create a new one.	Selecciona un sitio o crea uno nuevo.	サイトを選択するか、新規作成します。	Выберите сайт или создайте новый.
+Skiplist	Lista de exclusión	除外リスト	Список исключений
+Download	Descarga	ダウンロード	Загрузка
+Upload	Subida	アップロード	Отправка
+Speed limit (KB/s)	Límite de velocidad (KB/s)	速度制限（KB/s）	Предел скорости (КБ/с)
+Time zone (h)	Zona horaria (h)	タイムゾーン（時間）	Часовой пояс (ч)
+TLS version	Versión de TLS	TLS バージョン	Версия TLS
+Add rule	Añadir regla	ルールを追加	Добавить правило
+Default:	Predeterminado:	既定:	По умолчанию:
+Default	Predeterminado	既定	По умолчанию
+Delete list	Eliminar lista	リストを削除	Удалить список
+Pattern: * and ? or regex. Priority: higher = earlier, negative = later.	Patrón: * y ?, o expresión regular. Una prioridad más alta se procesa antes; una negativa, después.	パターン: * と ? または正規表現。優先度が高いほど先に処理され、負の値は後になります。	Шаблон: * и ? или регулярное выражение. Больший приоритет выполняется раньше, отрицательный — позже.
+New list	Nueva lista	新しいリスト	Новый список
+Remove rule	Quitar regla	ルールを削除	Удалить правило
+Reset...	Restablecer…	リセット…	Сбросить…
+Commands	Comandos	コマンド	Команды
+Connection	Conexión	接続	Соединение
+File exists	El archivo existe	ファイルが存在する場合	Файл существует
+General	General	一般	Общие
+Log	Registro	ログ	Журнал
+Paths & bookmarks	Rutas y marcadores	パスとブックマーク	Пути и закладки
+Queue	Cola	キュー	Очередь
+Scheduler	Programador	スケジューラー	Планировщик
+Skiplists	Listas de exclusión	除外リスト	Списки исключений
+Quick connect	Conexión rápida	クイック接続	Быстрое подключение
+Settings	Configuración	設定	Настройки
+Statistics	Estadísticas	統計	Статистика
+Site manager	Gestor de sitios	サイトマネージャー	Менеджер сайтов
+After download	Después de descargar	ダウンロード後	После загрузки
+Add-ins	Complementos	アドイン	Дополнения
+Import…	Importar…	インポート…	Импорт…
+Import add-in	Importar complemento	アドインをインポート	Импорт дополнения
+Run after downloads	Ejecutar después de descargar	ダウンロード後に実行	Запускать после загрузок
+PAR2 tool	Herramienta PAR2	PAR2 ツール	Инструмент PAR2
+Download recommended package	Descargar el paquete recomendado	推奨パッケージをダウンロード	Скачать рекомендуемый пакет
+Download and unpack	Descargar y extraer	ダウンロードして展開	Скачать и распаковать
+Preparing download…	Preparando la descarga…	ダウンロードを準備中…	Подготовка загрузки…
+Set up portable tool	Configurar programa portátil	ポータブルツールをセットアップ	Настроить переносимую программу
+Download the official package for {0} and unpack it into {1}? You can enable the add-in afterward.	¿Descargar el paquete oficial para {0} y extraerlo en {1}? Puedes activar el complemento después.	{0} 用の公式パッケージをダウンロードして {1} に展開しますか？アドインは後から有効にできます。	Скачать официальный пакет для {0} и распаковать в {1}? Дополнение можно включить после распаковки.
+A portable package with a SHA-256 checksum was unavailable. Open the official download page?	No hay un paquete portátil con suma de comprobación SHA-256. ¿Abrir la página oficial de descargas?	SHA-256 チェックサム付きのポータブルパッケージが見つかりませんでした。公式ダウンロードページを開きますか？	Переносимый пакет с контрольной суммой SHA-256 недоступен. Открыть официальную страницу загрузки?
+Recommended for {0}: {1}	Recomendado para {0}: {1}	{0} の推奨パッケージ: {1}	Рекомендуется для {0}: {1}
+Install 7-Zip in {0} or another folder. The executable path fills in when you return to Settings.	Instala 7-Zip en {0} o en otra carpeta. La ruta al ejecutable se completará cuando vuelvas a Configuración.	7-Zip を {0} または別のフォルダーにインストールしてください。設定に戻ると、実行ファイルのパスが自動で入力されます。	Установите 7-Zip в {0} или другую папку. Путь к исполняемому файлу заполнится при возвращении в настройки.
+After you confirm, DackelFXP unpacks the package into a subfolder of {0} and fills in the executable path.	Tras la confirmación, DackelFXP extrae el paquete en una subcarpeta de {0} y completa la ruta al ejecutable.	確認すると、DackelFXP がパッケージを {0} のサブフォルダーに展開し、実行ファイルへのパスを入力します。	После подтверждения DackelFXP распакует пакет в подпапку {0} и заполнит путь к исполняемому файлу.
+Find installed tool	Buscar programa instalado	インストール済みツールを検索	Найти установленную программу
+Use detected path	Usar la ruta detectada	検出されたパスを使用	Использовать найденный путь
+Found: {0}	Encontrado: {0}	検出: {0}	Найдено: {0}
+No standard installation found. Use Browse to select a tool in another folder.	No se encontró una instalación estándar. Usa Examinar para seleccionar el programa en otra carpeta.	標準の場所に見つかりませんでした。「参照」で別のフォルダーの実行ファイルを選択してください。	В стандартных папках программа не найдена. Нажмите «Обзор», чтобы выбрать её в другой папке.
+No add-ins imported. Choose Import and open a .dackeladdon file.	No se han importado complementos. Selecciona Importar y abre un archivo .dackeladdon.	アドインがありません。「インポート」を選び、.dackeladdon ファイルを開いてください。	Дополнения не импортированы. Нажмите «Импорт» и откройте файл .dackeladdon.
+This add-in file is unsupported.	Este archivo de complemento no es compatible.	このアドインファイルには対応していません。	Этот файл дополнения не поддерживается.
+Extracts downloaded archives when the queue finishes. Choose 7z.exe, 7zz, or 7z.	Extrae los archivos comprimidos al terminar la cola. Selecciona 7z.exe, 7zz o 7z.	キューが完了した後にアーカイブを展開します。7z.exe、7zz、または 7z を選んでください。	Распаковывает архивы после завершения очереди. Выберите 7z.exe, 7zz или 7z.
+Verifies and repairs downloaded PAR2 sets. Choose par2.exe or par2.	Verifica y repara conjuntos PAR2 descargados. Selecciona par2.exe o par2.	ダウンロードした PAR2 セットを検証・修復します。par2.exe または par2 を選んでください。	Проверяет и восстанавливает загруженные наборы PAR2. Выберите par2.exe или par2.
+Choose par2j64.exe or par2j.exe from MultiPar.	Selecciona par2j64.exe o par2j.exe de MultiPar.	MultiPar の par2j64.exe または par2j.exe を選んでください。	Выберите par2j64.exe или par2j.exe из комплекта MultiPar.
+Path to the executable	Ruta al ejecutable	実行ファイルへのパス	Путь к исполняемому файлу
+Remember last local folders	Recordar las últimas carpetas locales	各ペインで最後に開いたローカルフォルダーを記憶する	Запоминать последние локальные папки
+Remember last remote folder per site	Recordar la última carpeta remota de cada sitio	サイトごとに最後に開いたリモートフォルダーを記憶する	Запоминать последнюю удалённую папку для каждого сайта
+Choose folder…	Elegir carpeta…	フォルダーを選択…	Выбрать папку…
+Choose the folder containing par2.exe	Elige la carpeta que contiene par2.exe	par2.exe のあるフォルダーを選択してください	Выберите папку с par2.exe
+Import FlashFXP bookmarks	Importar marcadores de FlashFXP	FlashFXP のブックマークをインポート	Импорт закладок FlashFXP
+{0} imported, {1} already present, {2} with no matching site, {3} ambiguous, {4} invalid.	{0} importados, {1} ya existentes, {2} sin sitio coincidente, {3} ambiguos y {4} no válidos.	インポート済み {0} 件、既存 {1} 件、サイトの一致なし {2} 件、複数の候補あり {3} 件、無効 {4} 件。	Импортировано: {0}, уже есть: {1}, без подходящего сайта: {2}, неоднозначных: {3}, недопустимых: {4}.
+Import failed. Choose an unencrypted Bookmarks.dat from FlashFXP.	Error de importación. Elige un archivo Bookmarks.dat de FlashFXP sin cifrar.	インポートに失敗しました。FlashFXP の暗号化されていない Bookmarks.dat を選択してください。	Не удалось импортировать. Выберите незашифрованный файл Bookmarks.dat из FlashFXP.
+No par2.exe was found in the selected folder.	No se encontró par2.exe en la carpeta seleccionada.	選択したフォルダーに par2.exe が見つかりませんでした。	В выбранной папке не найден par2.exe.
+Browse…	Examinar…	参照…	Обзор…
+Choose the executable for each enabled add-in.	Selecciona el ejecutable de cada complemento activado.	有効にしたアドインごとに実行ファイルを選択してください。	Выберите исполняемый файл для каждого включённого дополнения.
+Choose the archive tool executable in Settings.	Selecciona el ejecutable de la herramienta en Configuración.	設定でアーカイブツールの実行ファイルを選択してください。	Выберите исполняемый файл программы в настройках.
+Post-download processing failed	Falló el procesamiento posterior a la descarga	ダウンロード後の処理に失敗しました	Ошибка обработки после загрузки
+Verifying PAR2	Verificando PAR2	PAR2 を検証中	Проверка PAR2
+Repairing PAR2	Reparando PAR2	PAR2 を修復中	Восстановление PAR2
+Repaired files saved	Archivos reparados guardados	修復したファイルを保存しました	Восстановленные файлы сохранены
+Extraction folder already exists	La carpeta de extracción ya existe	展開先フォルダーは既に存在します	Папка распаковки уже существует
+First archive volume is missing or ambiguous	Falta el primer volumen o hay más de uno	アーカイブの最初のボリュームが存在しないか、一意に特定できません	Первый том архива отсутствует или найдено несколько
+Extraction failed	Falló la extracción	展開に失敗しました	Ошибка распаковки
+Testing archive	Comprobando el archivo comprimido	アーカイブを検査中	Проверка архива
+Unsafe or unreadable archive listing.	El contenido del archivo no es seguro o no se puede leer.	アーカイブの一覧が安全でないか、読み取れません。	Список файлов архива небезопасен или его не удалось прочитать.
+Extracting archive	Extrayendo el archivo comprimido	アーカイブを展開中	Распаковка архива
+Extracted	Extracción completada	展開完了	Распаковано
+Waiting (attempt {0})	En espera (intento {0})	待機中（{0} 回目）	Ожидание (попытка {0})
+Pending	En espera	待機中	Ожидает
+Running	En curso	実行中	Выполняется
+Done	Completado	完了	Готово
+Error:	Error:	エラー:	Ошибка:
+Skipped	Omitido	スキップ	Пропущено
+Paused	En pausa	一時停止中	Приостановлено
+SFTP (over SSH)	SFTP (sobre SSH)	SFTP（SSH 経由）	SFTP (через SSH)
+With password	Con contraseña	パスワードを使用	С паролем
+Ask for password	Pedir contraseña	パスワードを確認	Запрашивать пароль
+Anonymous	Anónimo	匿名	Анонимно
+None (FTP)	Ninguno (FTP)	なし（FTP）	Нет (FTP)
+Explicit (AUTH TLS)	Explícito (AUTH TLS)	明示的（AUTH TLS）	Явный (AUTH TLS)
+Implicit (port 990)	Implícito (puerto 990)	暗黙的（ポート 990）	Неявный (порт 990)
+Automatic	Automático	自動	Автоматически
+Passive (PASV)	Pasivo (PASV)	パッシブ（PASV）	Пассивный (PASV)
+Extended passive (EPSV)	Pasivo extendido (EPSV)	拡張パッシブ（EPSV）	Расширенный пассивный (EPSV)
+Active (PORT)	Activo (PORT)	アクティブ（PORT）	Активный (PORT)
+Extended active (EPRT)	Activo extendido (EPRT)	拡張アクティブ（EPRT）	Расширенный активный (EPRT)
+Automatic (if announced)	Automático (si el servidor lo anuncia)	自動（サーバーが通知した場合）	Автоматически (если объявлено сервером)
+Always	Siempre	常に	Всегда
+Never	Nunca	しない	Никогда
+Automatic (SSCN, then CPSV)	Automático (SSCN, después CPSV)	自動（SSCN、次に CPSV）	Автоматически (SSCN, затем CPSV)
+Unencrypted (PROT C)	Sin cifrar (PROT C)	暗号化なし（PROT C）	Без шифрования (PROT C)
+Destination	Destino	転送先	Назначение
+Overwrite	Sobrescribir	上書き	Перезаписать
+Resume	Reanudar	再開	Возобновить
+Skip	Omitir	スキップ	Пропустить
+Ask	Preguntar	確認する	Спросить
+Nothing	Nada	何もしない	Ничего
+Exit program	Salir del programa	プログラムを終了	Выйти из программы
+Files & folders	Archivos y carpetas	ファイルとフォルダー	Файлы и папки
+Files	Archivos	ファイル	Файлы
+Folders	Carpetas	フォルダー	Папки
+Start queue	Iniciar cola	キューを開始	Запустить очередь
+Stop queue	Detener cola	キューを停止	Остановить очередь
+Dark	Oscuro	ダーク	Тёмная
+Light	Claro	ライト	Светлая
+Dark (contrast)	Oscuro (alto contraste)	ダーク（高コントラスト）	Тёмная (контрастная)
+Light (contrast)	Claro (alto contraste)	ライト（高コントラスト）	Светлая (контрастная)
+System	Sistema	システム	Системная
+All	Todos	すべて	Все
+target exists	el destino ya existe	転送先が存在します	файл назначения существует
+Local file missing	Falta el archivo local	ローカルファイルがありません	Локальный файл отсутствует
+CRC check (SFV) failed	Falló la comprobación CRC (SFV)	CRC チェック（SFV）に失敗しました	Проверка CRC (SFV) не пройдена
+Folder for settings and sites	Carpeta de configuración y sitios	設定とサイトのフォルダー	Папка настроек и сайтов
+Storage location	Ubicación de almacenamiento	保存場所	Место хранения
+custom folder	carpeta personalizada	カスタムフォルダー	пользовательская папка
+standard folder	carpeta estándar	既定のフォルダー	стандартная папка
+Restart	Reiniciar	再起動	Перезапустить
+Name of the new skiplist:	Nombre de la nueva lista de exclusión:	新しい除外リストの名前:	Имя нового списка исключений:
+New command	Nuevo comando	新しいコマンド	Новая команда
+OK	Aceptar	OK	ОК
+Yes	Sí	はい	Да
+No	No	いいえ	Нет
+On Linux, port 113 needs root. Alternatives: 'sudo setcap cap_net_bind_service=+ep' on the program file, or forward port 113 to a high port.	En Linux, el puerto 113 requiere permisos de administrador. Puedes ejecutar 'sudo setcap cap_net_bind_service=+ep' sobre el programa o redirigir el puerto 113 a uno superior.	Linux でポート 113 を使用するには root 権限が必要です。実行ファイルに 'sudo setcap cap_net_bind_service=+ep' を適用するか、113 番を高位ポートに転送してください。	В Linux для порта 113 требуются права root. Можно применить 'sudo setcap cap_net_bind_service=+ep' к программе или перенаправить порт 113 на порт с большим номером.
+For sites with an "active" data connection. Behind a router, enter the public IP address and the forwarded ports. Empty or 0 = automatic. Servers in the local network always get the local address. Applies to new connections.	Para sitios con conexión de datos activa. Si hay un router, indica la IP pública y los puertos redirigidos. Vacío o 0 = automático. Los servidores de la red local reciben la dirección local. Se aplica a nuevas conexiones.	アクティブデータ接続を使うサイト用です。ルーターの内側では、公開 IP と転送ポートを指定します。空欄または 0 なら自動です。ローカルネットワークのサーバーにはローカルアドレスが使われます。新規接続に適用されます。	Для сайтов с активным соединением. За маршрутизатором укажите внешний IP и перенаправленные порты. Пусто или 0 — автоматически. Серверы локальной сети получают локальный адрес. Применяется к новым соединениям.
+Portable	Portátil	ポータブル	Портативный режим
+Settings and sites in the folder "data" next to the program (e.g. for USB sticks)	Configuración y sitios en la carpeta «data» junto al programa (por ejemplo, en una memoria USB)	設定とサイトを実行ファイルと同じ場所の「data」フォルダーに保存します（USB メモリなど）。	Настройки и сайты в папке «data» рядом с программой (например, на USB-накопителе)
+Other folder…	Otra carpeta…	別のフォルダー…	Другая папка…
+Open folder	Abrir carpeta	フォルダーを開く	Открыть папку
+Remove finished automatically	Quitar automáticamente los completados	完了項目を自動削除	Автоматически удалять завершённые
+Per site also limited by "Max. connections" in the site manager	Por sitio también se aplica el límite «Máx. de conexiones» del gestor de sitios	サイトごとにサイトマネージャーの「最大接続数」も適用されます。	Для каждого сайта также действует ограничение «Макс. соединений» в менеджере сайтов
+Login with key file and/or password. Transfers between two sites run through this computer when SFTP is involved (no FXP).	Inicia sesión con un archivo de clave, una contraseña o ambos. Las transferencias entre sitios que usan SFTP pasan por este equipo.	鍵ファイル、パスワード、またはその両方でログインします。SFTP を含むサイト間転送はこのコンピューターを経由します。	Вход по файлу ключа и/или паролю. Передачи между сайтами с SFTP проходят через этот компьютер.
+Allow unencrypted FXP if SSCN/CPSV fail	Permitir FXP sin cifrar si fallan SSCN/CPSV	SSCN/CPSV に失敗した場合に暗号化なしの FXP を許可	Разрешить FXP без шифрования при сбое SSCN/CPSV
+No direct FXP: site-to-site always through this computer	Sin FXP directo: las transferencias entre sitios siempre pasan por este equipo	直接 FXP を使わず、サイト間転送は常にこのコンピューターを経由	Без прямого FXP: передача между сайтами всегда идёт через этот компьютер
+Automatic tries SSCN on the PASV side, then on the PORT side, then CPSV. The working variant is remembered per site pair. If one side has no TLS, FXP always uses PROT C.	El modo automático prueba SSCN en el lado PASV, luego en PORT y después CPSV. Guarda la variante que funciona para cada par de sitios. Si un lado no tiene TLS, FXP usa PROT C.	自動では PASV 側、PORT 側の順に SSCN を試し、次に CPSV を試します。成功した方式はサイトの組み合わせごとに保持されます。片方が TLS を使わない場合は PROT C を使用します。	В автоматическом режиме SSCN проверяется на стороне PASV, затем PORT, после чего проверяется CPSV. Рабочий вариант запоминается для пары сайтов. Если на одной стороне нет TLS, FXP использует PROT C.
+One command per line, e.g. SITE ... (sent on every connection)	Un comando por línea, p. ej. SITE ... (se envía en cada conexión)	1 行に 1 コマンド（例: SITE ...）。接続するたびに送信します。	По одной команде на строку, например SITE ... (отправляются при каждом подключении)
+Ask for password: it is not stored and is kept until the site is disconnected	Pedir contraseña: se conserva hasta la desconexión y no se guarda en disco	パスワードは接続時に入力し、切断するまで保持されます。ディスクには保存されません。	Запрашивать пароль: он хранится в памяти до отключения от сайта
+Automatic: TLS 1.3, falls back to TLS 1.2 if the server needs session reuse	Automático: TLS 1.3, usa TLS 1.2 si el servidor necesita reutilizar la sesión	自動: TLS 1.3 を使用し、サーバーがセッションの再利用を必要とする場合は TLS 1.2 に切り替えます。	Автоматически: TLS 1.3 с переходом на TLS 1.2, если серверу нужно повторное использование сессии
+Average per transfer: amount of data divided by the time the transfers took	Promedio por transferencia: cantidad de datos dividida por la duración de las transferencias	転送の平均速度: データ量を転送時間で割った値	Средняя скорость передачи: объём данных, делённый на время передачи
+Records every transferred file (local SQLite database stats.db)	Registra cada archivo transferido (base de datos local SQLite stats.db)	転送されたファイルをローカル SQLite データベース stats.db に記録	Записывает каждый переданный файл в локальную базу SQLite stats.db
+Highest daily value in the chart	Valor diario más alto del gráfico	グラフの 1 日あたりの最大値	Наибольшее дневное значение на диаграмме
+Drives	Unidades	ドライブ	Диски
+Disconnected	Desconectado	切断済み	Отключено
+Loading folder… {0:N0} entries received	Cargando carpeta… {0:N0} elementos recibidos	フォルダーを読み込み中… {0:N0} 件受信	Загрузка папки… получено элементов: {0:N0}
+{0} folders, {1} files, {2}	Carpetas: {0}, archivos: {1}, {2}	フォルダー {0} 件、ファイル {1} 件、{2}	Папок: {0}, файлов: {1}, {2}
+Name of the new folder:	Nombre de la nueva carpeta:	新しいフォルダー名:	Имя новой папки:
+No .sfv file in this folder.	No hay ningún archivo .sfv en esta carpeta.	このフォルダーに .sfv ファイルがありません。	В этой папке нет файла .sfv.
+Really delete {0}? Folders are deleted including their contents.	¿Eliminar {0}? Las carpetas se eliminan con todo su contenido.	{0} を削除しますか？フォルダー内の項目も削除されます。	Удалить {0}? Папки будут удалены со всем содержимым.
+Update	Actualización	更新	Обновление
+New version	Nueva versión	新しいバージョン	Новая версия
+Supports: FTP, FTPS (explicit/implicit), secure FXP (SSCN/CPSV), PRET, MLSD/STAT -l, queue, skiplists, scheduler.	Compatible con FTP, FTPS (explícito e implícito), FXP seguro (SSCN/CPSV), PRET, MLSD/STAT -l, cola, listas de exclusión y programador.	対応機能: FTP、FTPS（明示的・暗黙的）、セキュア FXP（SSCN/CPSV）、PRET、MLSD/STAT -l、キュー、除外リスト、スケジューラー。	Поддержка FTP, FTPS (явный и неявный), защищённого FXP (SSCN/CPSV), PRET, MLSD/STAT -l, очереди, списков исключений и планировщика.

@@ -8,6 +8,7 @@ using DackelFxp.App.Services;
 using DackelFxp.Core.Infrastructure;
 using DackelFxp.Core.Rules;
 using DackelFxp.Core.Settings;
+using DackelFxp.Core.Tools;
 using DackelFxp.Ftp;
 
 namespace DackelFxp.App.ViewModels;
@@ -69,6 +70,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         _services = services;
         Settings = services.Settings.Current;
+        DownloadAddIns = new(Settings.DownloadAddIns
+            .Where(addIn => DownloadAddInOption.Catalog.Any(option => option.Kind == addIn.Kind))
+            .DistinctBy(addIn => addIn.Kind).Select(addIn => new DownloadAddInViewModel(addIn)));
+        SelectedDownloadAddIn = DownloadAddIns.FirstOrDefault();
         SkipLists = new(Settings.SkipLists);
         SelectedSkipList = SkipLists.FirstOrDefault();
         Commands = new(Settings.CustomCommands.Select(command => new CustomCommand
@@ -88,7 +93,151 @@ public sealed partial class SettingsViewModel : ObservableObject
     public static RuleAction[] RuleActions { get; } = Enum.GetValues<RuleAction>();
     public static ScheduleAction[] ScheduleActions { get; } = Enum.GetValues<ScheduleAction>();
     public static string[] Themes { get; } = ["Dark", "Light", "System", "DarkContrast", "LightContrast"];
-    public static string[] Languages { get; } = ["de", "en"];
+    public static IReadOnlyList<string> Languages { get; } = [Lang.SystemDefault, .. Lang.Codes];
+    private CultureInfo SystemUiCulture { get; } = CultureInfo.CurrentUICulture;
+    public bool CanSuggestLanguage => SystemUiCulture.Name.Length > 0 && !Lang.Supports(SystemUiCulture);
+    public string UnsupportedLanguage => Lang.Format(
+        "Die Anzeigesprache des Betriebssystems ist nicht verfügbar: {0}.",
+        "Your OS display language is unavailable: {0}.", SystemUiCulture.NativeName);
+
+    [RelayCommand]
+    private async Task SuggestLanguageAsync()
+    {
+        if (!CanSuggestLanguage) return;
+        await OpenBrowserAsync(Lang.T("Sprache vorschlagen", "Suggest a language"), LanguageSuggestionUrl(SystemUiCulture));
+    }
+
+    private async Task OpenBrowserAsync(string title, string url)
+    {
+        try
+        {
+            using var browser = System.Diagnostics.Process.Start(
+                new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            await _services.Dialogs.ShowMessageAsync(title, url);
+        }
+    }
+
+    internal static string LanguageSuggestionUrl(CultureInfo culture)
+    {
+        var title = Uri.EscapeDataString($"Language suggestion: {culture.EnglishName}");
+        var body = Uri.EscapeDataString($"I would like DackelFXP to support {culture.EnglishName} ({culture.Name}).");
+        return $"https://github.com/keksi2k/dackelfxp/issues/new?title={title}&body={body}";
+    }
+
+    public ObservableCollection<DownloadAddInViewModel> DownloadAddIns { get; }
+    public bool HasDownloadAddIns => DownloadAddIns.Count > 0;
+    [ObservableProperty] public partial DownloadAddInViewModel? SelectedDownloadAddIn { get; set; }
+
+    [RelayCommand]
+    private async Task ImportDownloadAddInAsync()
+    {
+        var title = Lang.T("Erweiterung importieren", "Import add-in");
+        var path = await _services.Dialogs.PickOpenFileAsync(title, "*.dackeladdon");
+        if (path is null) return;
+        DownloadAddInOption? option;
+        try { option = DownloadAddInOption.ReadPackage(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException)
+        {
+            option = null;
+        }
+        if (option is null)
+        {
+            await _services.Dialogs.ShowMessageAsync(title, Lang.T("Diese Erweiterungsdatei wird nicht unterstützt.", "This add-in file is unsupported."));
+            return;
+        }
+        if (DownloadAddIns.FirstOrDefault(addIn => addIn.Kind == option.Kind) is { } existing)
+        {
+            SelectedDownloadAddIn = existing;
+            return;
+        }
+        var addIn = new DownloadAddInViewModel(new(option.Kind, "", Enabled: false));
+        DownloadAddIns.Add(addIn);
+        SelectedDownloadAddIn = addIn;
+        OnPropertyChanged(nameof(HasDownloadAddIns));
+        await addIn.FindInstalledToolCommand.ExecuteAsync(null);
+    }
+
+    [RelayCommand]
+    private void RemoveDownloadAddIn()
+    {
+        if (SelectedDownloadAddIn is not { } addIn) return;
+        DownloadAddIns.Remove(addIn);
+        SelectedDownloadAddIn = DownloadAddIns.FirstOrDefault();
+        OnPropertyChanged(nameof(HasDownloadAddIns));
+    }
+
+    [RelayCommand]
+    private async Task PickDownloadToolAsync()
+    {
+        if (SelectedDownloadAddIn is not { } addIn) return;
+        if (addIn.BrowseForToolFolder)
+        {
+            var title = Lang.T("Ordner mit par2.exe auswählen", "Choose the folder containing par2.exe");
+            var folder = await _services.Dialogs.PickFolderAsync(title);
+            if (folder is not null && !await addIn.SetPar2ToolFromFolderAsync(folder))
+                await _services.Dialogs.ShowMessageAsync(title,
+                    Lang.T("In diesem Ordner wurde keine par2.exe gefunden.", "No par2.exe was found in the selected folder."));
+            return;
+        }
+        var path = await _services.Dialogs.PickOpenFileAsync(addIn.Name, OperatingSystem.IsWindows() ? "*.exe" : "*");
+        if (path is not null) addIn.ToolPath = path;
+    }
+
+    [RelayCommand]
+    private async Task DownloadRecommendedToolAsync(CancellationToken ct)
+    {
+        if (SelectedDownloadAddIn is not { } addIn) return;
+        var tool = addIn.Tool;
+        var package = tool.RecommendedPackage;
+        var downloadTitle = Lang.T("Empfohlenes Paket herunterladen", "Download recommended package");
+        if (package is not { IsPortable: true })
+        {
+            try
+            {
+                var url = package is null ? tool.DownloadUrl : await tool.GetDownloadUrlAsync(package, ct);
+                if (!ct.IsCancellationRequested && SelectedDownloadAddIn == addIn && addIn.Tool == tool)
+                    await OpenBrowserAsync(downloadTitle, url);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+            return;
+        }
+        var oldPath = addIn.ToolPath;
+        var title = Lang.T("Portables Programm einrichten", "Set up portable tool");
+        var message = Lang.Format(
+            "Das offizielle Paket für {0} herunterladen und in {1} entpacken? Du kannst die Erweiterung danach selbst aktivieren.",
+            "Download the official package for {0} and unpack it into {1}? You can enable the add-in afterward.",
+            package.Platform, tool.SuggestedFolder);
+        if (!await _services.Dialogs.ConfirmAsync(title, message,
+                Lang.T("Herunterladen und entpacken", "Download and unpack"), Lang.T("Abbrechen", "Cancel"))) return;
+        try
+        {
+            var asset = await tool.GetAssetAsync(package, ct);
+            if (asset?.Sha256 is null)
+            {
+                if (SelectedDownloadAddIn == addIn && addIn.Tool == tool &&
+                    await _services.Dialogs.ConfirmAsync(title,
+                        Lang.T("Kein portables Paket mit SHA-256-Prüfsumme gefunden. Offizielle Downloadseite öffnen?",
+                            "A portable package with a SHA-256 checksum was unavailable. Open the official download page?")) &&
+                    !ct.IsCancellationRequested)
+                    await OpenBrowserAsync(downloadTitle, tool.DownloadUrl);
+                return;
+            }
+            var path = await PortableToolInstaller.InstallAsync(tool, asset, ct);
+            if (SelectedDownloadAddIn != addIn || addIn.Tool != tool || addIn.ToolPath != oldPath) return;
+            addIn.ToolPath = path;
+            addIn.Enabled = false;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or
+            HttpRequestException or System.Text.Json.JsonException or OperationCanceledException or NotSupportedException or
+            System.ComponentModel.Win32Exception)
+        {
+            await _services.Dialogs.ShowMessageAsync(title, ex.Message);
+        }
+    }
 
     /// <summary>Installed font families for the font selection.</summary>
     public static IReadOnlyList<string> FontNames { get; } =
@@ -301,6 +450,16 @@ public sealed partial class SettingsViewModel : ObservableObject
             await _services.Dialogs.ShowMessageAsync(Lang.T("Einstellungen", "Settings"), error);
             return false;
         }
+        var addIns = DownloadAddIns.Select(addIn => addIn.ToSettings()).ToList();
+        if (addIns.FirstOrDefault(addIn => addIn.Enabled && !DownloadPostProcessor.IsAddInToolPath(addIn)) is { } invalid)
+        {
+            await _services.Dialogs.ShowMessageAsync(Lang.T("Erweiterungen", "Add-ins"),
+                invalid.UsesMultiPar
+                    ? Lang.T("Wähle par2j64.exe oder par2j.exe aus MultiPar.", "Choose par2j64.exe or par2j.exe from MultiPar.")
+                    : Lang.T("Für jede aktive Erweiterung die Programmdatei auswählen.", "Choose the executable for each enabled add-in."));
+            return false;
+        }
+        Settings.DownloadAddIns = addIns;
         FlushRules();
         Settings.SkipLists = [.. SkipLists];
         Settings.CustomCommands = [.. Commands];
@@ -319,7 +478,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private void Cancel()
     {
+        DownloadRecommendedToolCommand.Cancel();
+        var remoteFolders = _services.Settings.Current.LastRemoteFolders;
         _services.Settings.Load();
+        _services.Settings.Current.LastRemoteFolders = remoteFolders;
         Close?.Invoke();
     }
 }

@@ -20,7 +20,7 @@ Vorbild ist FlashFXP: zwei Browser-Seiten, Site-Manager, Queue und Site-zu-Site-
 - **Datenverbindung:** PASV, EPSV, PORT, EPRT, Port-Bereich und externe IP für aktiven Modus (*Einstellungen → Verbindung*), NAT-Korrektur bei privaten PASV-Adressen
 - **Listing:** MLSD, `LIST -al`, `STAT -l`; Parser für Unix (inkl. glftpd/drftpd), Windows/IIS und MLSD; Zeitzone und Zeichensatz pro Site
 - **Rekursive Suche:** durchsucht alle Unterordner einer Site (Kontextmenü oder `LIST -AR` in der Befehlszeile); Ordner öffnen, Dateien direkt aus den Treffern herunterladen oder in die Queue legen
-- **FlashFXP-Import** (Site-Manager): Sites aus einem `.ftp`-Export oder der `Sites.dat`, mit Vorschau zur Auswahl einzelner Sites oder Ordner; vorhandene Sites bleiben erhalten
+- **FlashFXP-Import** (Site-Manager): Sites oder Ordner aus einem `.ftp`-Export oder der `Sites.dat` auswählen. Über **FlashFXP-Import…** kann auch die `Bookmarks.dat` ausgewählt werden. Lesezeichen werden gespeicherten Sites anhand von Name und Gruppe zugeordnet. Vorhandene Lesezeichen bleiben erhalten.
 - **Site-zu-Site über diesen Rechner:** FXP braucht zwei FTP-Server. Ist eine Seite SFTP oder ist direktes FXP im Site-Manager abgeschaltet, laufen die Daten stattdessen durch DackelFXP (Download und Upload gleichzeitig, mit Byte-Fortschritt und Resume); vor der ersten solchen Übertragung erscheint ein Hinweis
 - **Queue:** Download, Upload und FXP, Ordner werden rekursiv aufgelöst, mehrere parallele Slots, Retry mit Pause, Speedlimit (global, pro Site getrennt für Download und Upload), Speichern und Laden, Pausieren, Umsortieren
 - **Datei existiert:** eigene Regel für Ziel kleiner, gleich groß oder größer (Fortsetzen, Überspringen, Überschreiben, Umbenennen, Nachfragen)
@@ -29,7 +29,21 @@ Vorbild ist FlashFXP: zwei Browser-Seiten, Site-Manager, Queue und Site-zu-Site-
 - **Werkzeuge:** Ordnervergleich mit Markierung, „Unterschiede in Queue", SFV-Prüfung (CRC32), Benutzerbefehle mit Platzhaltern (`%p %f %d %s %1`), Raw-Befehle, CHMOD, Anzeigen/Bearbeiten mit automatischem Upload nach dem Speichern, Planer (Queue zeitgesteuert starten/stoppen), Ident-Server
 - **Sicherheit:** Passwörter AES-GCM-verschlüsselt, optional mit Master-Passwort (PBKDF2); Dateinamen aus Server-Listings werden geprüft, bevor lokal etwas geschrieben wird – ein bösartiger Server kann keine Dateien außerhalb des Zielordners ablegen
 - **Updates:** sucht beim Start nach einer neuen Version (höchstens einmal täglich, abschaltbar unter *Einstellungen → Allgemein*) oder über *Hilfe → Nach Updates suchen*. Unter Windows ersetzt DackelFXP die eigene `.exe`, nachdem die SHA-256-Prüfsumme verglichen wurde, unter Linux und macOS öffnet es die Download-Seite. Die Prüfung fragt die GitHub-API und überträgt keine Daten über dich oder deine Sites
-- **Oberfläche:** Drag & Drop zwischen den Seiten und aus dem Dateimanager, Lesezeichen, Filter, farbiges Protokoll pro Verbindung, helles/dunkles Design, beide auch in einer kontrastreichen Variante, einstellbare Schriftart (Standard Consolas) und Listen-Schriftgröße, optional Links oben sortieren, Deutsch/Englisch (live umschaltbar unter *Werkzeuge → Sprache*)
+- **Oberfläche:** Drag & Drop zwischen den Seiten und aus dem Dateimanager, Lesezeichen, Filter, farbiges Protokoll pro Verbindung, helles/dunkles Design, beide auch in einer kontrastreichen Variante, einstellbare Schriftart (Standard Consolas) und Listen-Schriftgröße, optional Links oben sortieren. Deutsch, Englisch, Spanisch, Japanisch und Russisch sind unter *Werkzeuge → Sprache* verfügbar. Für fehlende Übersetzungen wird Englisch angezeigt.
+
+Neue Profile übernehmen die Anzeigesprache des Betriebssystems, sofern diese unterstützt wird. Andernfalls startet die Anwendung auf Deutsch. Unter *Einstellungen → Allgemein* kann eine bestimmte Sprache oder *Systemsprache* ausgewählt werden. Ist die Systemsprache nicht verfügbar, öffnet *Sprache vorschlagen* einen GitHub-Entwurf zum Prüfen und Absenden.
+
+### Server durchsuchen
+
+Mit **Strg+F** oder **Werkzeuge → Server durchsuchen** öffnest du die Suche. Wähle den aktuellen Ordner, einen anderen Startordner oder die **Server-Wurzel** (`/`). Die Ergebnisliste lässt sich nach Namen, Teilwörtern, Endungen wie `.rar` oder Platzhaltern wie `*.mkv` filtern.
+
+Unter **Einstellungen → Allgemein** lässt sich der letzte vollständige Suchindex pro Site verschlüsselt speichern. Beim erneuten Öffnen der Suche zeigt DackelFXP den gespeicherten Stand und aktualisiert ihn, um hinzugefügte und gelöschte Einträge zu berücksichtigen.
+
+### Nach dem Download
+
+Das Entpacken mit 7-Zip und die PAR2-Prüfung und -Reparatur sind optionale Erweiterungen. Unter *Einstellungen → Erweiterungen* die gewünschte `.dackeladdon`-Datei importieren, die installierte Programmdatei auswählen und die Erweiterung aktivieren. Die [Anleitung für Erweiterungen](packaging/add-ins/README.md) erklärt die Installation unter Windows, Linux und macOS.
+
+Die Verarbeitung startet, sobald die Warteschlange abgearbeitet ist. Ordner mit pausierten oder fehlgeschlagenen Downloads werden zurückgestellt. ZIP-, 7z- und RAR-Archive werden vor dem Entpacken geprüft, auch bei erkannten mehrteiligen Archiven. Die PAR2-Reparatur erfolgt zuerst und unterstützt Sätze mit Dateien in einem Ordner. Reparierte und entpackte Dateien landen in separaten Ordnern mit der Endung `.repaired` bzw. `.extracted`. Die Originale bleiben erhalten und das Ergebnis steht im Protokoll.
 - **Befehlszeile** unter dem Log: Raw- und eigene Befehle an die Site der linken oder rechten Seite, Antworten erscheinen im Log (Verlauf mit ↑/↓, Vervollständigung mit Tab). Das Menü *Befehle* bietet gängige FTP-Befehle und die eigenen an; `LIST`, `NLST` und `MLSD` öffnen ihre Ausgabe in einem Fenster
 
 ## Tastenkürzel
@@ -116,7 +130,7 @@ tools/                Dev-FTP-Server, Icon-Generator, Release-Skript
 - Raw- und Benutzerbefehle (`SITE ...`) funktionieren nur bei FTP-Sites
 - Secure FXP (SSCN/CPSV) ist gegen den eingebauten Test-Server geprüft, aber nicht gegen echte glftpd/drftpd/ioFTPD-Server
 - FXP-Transfers zeigen keinen Byte-Fortschritt, nur die Laufzeit (die Daten fließen direkt zwischen den Servern)
-- FlashFXP-Import: keine passwortgeschützten Dateien, Lesezeichen aus `Bookmarks.dat` oder Client-Zertifikate; Passwörter kommen nur aus einem `.ftp`-Export, Sites aus der `Sites.dat` fragen beim Verbinden danach
+- FlashFXP-Import: keine passwortgeschützten Dateien oder Client-Zertifikate; Passwörter kommen nur aus einem `.ftp`-Export, Sites aus der `Sites.dat` fragen beim Verbinden danach
 
 ## Sicherheit
 

@@ -11,6 +11,7 @@ using DackelFxp.Core.Sites;
 using DackelFxp.Core.Tools;
 using DackelFxp.Ftp;
 using DackelFxp.Ftp.Protocol;
+using DackelFxp.Sftp;
 
 namespace DackelFxp.App.ViewModels;
 
@@ -57,6 +58,7 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
     public IReadOnlyList<Bookmark> Bookmarks => Site?.Bookmarks ?? [];
 
     [ObservableProperty] public partial string CurrentPath { get; private set; } = "";
+    internal string? LastLocalPath { get; private set; }
     [ObservableProperty] public partial string PathText { get; set; } = "";
     [ObservableProperty] public partial bool IsBusy { get; private set; }
     [ObservableProperty] public partial string StatusText { get; private set; } = "";
@@ -101,14 +103,16 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
     public async Task InitializeLocalAsync(string? path)
     {
         Browser = new LocalBrowser();
-        var start = !string.IsNullOrEmpty(path) && Directory.Exists(path) ? path : await Browser.GetHomeAsync(default);
+        var start = !string.IsNullOrEmpty(path) && await Task.Run(() => Directory.Exists(path))
+            ? path : await Browser.GetHomeAsync(default);
         await LoadAsync(start, pushHistory: false);
     }
 
     [RelayCommand]
     public async Task ConnectAsync(Site site)
     {
-        Browser = new RemoteBrowser(_services.Connections, site);
+        var browser = new RemoteBrowser(_services.Connections, site);
+        Browser = browser;
         _back.Clear();
         _all = [];
         Items.Clear();
@@ -116,7 +120,24 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
         PathText = "";
         await RunAsync(Lang.T($"Verbinde mit {site.DisplayName}...", $"Connecting to {site.DisplayName}..."), async ct =>
         {
-            var home = await Browser.GetHomeAsync(ct);
+            var home = await browser.GetHomeAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            var settings = _services.Settings.Current;
+            if (settings.RememberLastRemoteFolder && !site.IsTemporary &&
+                settings.LastRemoteFolders.GetValueOrDefault(site.Id) is { Length: > 0 } remembered &&
+                remembered != home && remembered.IndexOfAny(['\r', '\n', '\0']) < 0)
+            {
+                try
+                {
+                    await LoadCoreAsync(remembered, ct);
+                    return;
+                }
+                catch (Exception ex) when (ex is FtpCommandException { Reply.Code: 450 or 550 or 553 } or
+                    SftpErrorException { IsPathUnavailable: true })
+                {
+                    // The saved folder is gone or inaccessible. Reopen the site's starting folder.
+                }
+            }
             await LoadCoreAsync(home, ct);
         });
         if (Other is { IsRemote: false } other && !string.IsNullOrWhiteSpace(site.LocalPath) && Directory.Exists(site.LocalPath))
@@ -129,7 +150,7 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
     {
         if (Browser is RemoteBrowser remote) await remote.DisconnectAsync();
         _back.Clear();
-        await InitializeLocalAsync(_services.Settings.Current.LastLocalPath);
+        await InitializeLocalAsync(LastLocalPath);
     }
 
     [RelayCommand]
@@ -180,7 +201,13 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private Task GoToBookmarkAsync(Bookmark bookmark) => NavigateAsync(bookmark.RemotePath);
+    private async Task GoToBookmarkAsync(Bookmark bookmark)
+    {
+        if (Other is { Browser: LocalBrowser } local && !string.IsNullOrWhiteSpace(bookmark.LocalPath))
+            await local.NavigateAsync(bookmark.LocalPath);
+        if (!string.IsNullOrWhiteSpace(bookmark.RemotePath))
+            await NavigateAsync(bookmark.RemotePath);
+    }
 
     [RelayCommand]
     private async Task AddBookmarkAsync()
@@ -209,7 +236,9 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
         _all = entries.Select(e => new FileEntryViewModel(e, isDriveList)).ToList();
         CurrentPath = actual;
         PathText = actual.Length == 0 ? Lang.T("Laufwerke", "Drives") : actual;
-        if (!IsRemote && actual.Length > 0) _services.Settings.Current.LastLocalPath = actual;
+        if (!IsRemote && actual.Length > 0) LastLocalPath = actual;
+        if (Site is { IsTemporary: false } site && _services.Settings.Current.RememberLastRemoteFolder && actual.Length > 0)
+            _services.Settings.Current.LastRemoteFolders[site.Id] = actual;
         ApplyFilter();
 
         if (isDriveList)
@@ -238,7 +267,7 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
         void ShowCount(int count)
         {
             if (loading && !ct.IsCancellationRequested)
-                StatusText = Lang.T($"Lade Ordner… {count:N0} Einträge empfangen", $"Loading folder… {count:N0} entries received");
+                StatusText = Lang.Format("Lade Ordner… {0:N0} Einträge empfangen", "Loading folder… {0:N0} entries received", count);
         }
     }
 
@@ -279,7 +308,7 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
         var files = _all.Count(e => !e.IsDirectory);
         var dirs = _all.Count - files;
         var size = Formats.Bytes(_all.Where(e => !e.IsDirectory).Sum(e => e.Entry.Size));
-        StatusText = Lang.T($"{dirs} Ordner, {files} Dateien, {size}", $"{dirs} folders, {files} files, {size}");
+        StatusText = Lang.Format("{0} Ordner, {1} Dateien, {2}", "{0} folders, {1} files, {2}", dirs, files, size);
     }
 
     // ---------------------------------------------------------------- file operations
@@ -302,7 +331,8 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
         var selected = Selection.Where(e => !e.IsDrive).ToList();
         if (selected.Count == 0) return;
         var what = selected.Count == 1 ? $"'{selected[0].Name}'" : Lang.T($"{selected.Count} Einträge", $"{selected.Count} entries");
-        if (!await _services.Dialogs.ConfirmAsync(Lang.T("Löschen", "Delete"), Lang.T($"{what} wirklich löschen? Ordner werden mit Inhalt gelöscht.", $"Really delete {what}? Folders are deleted including their contents."))) return;
+        if (!await _services.Dialogs.ConfirmAsync(Lang.T("Löschen", "Delete"),
+                Lang.Format("{0} wirklich löschen? Ordner werden mit Inhalt gelöscht.", "Really delete {0}? Folders are deleted including their contents.", what))) return;
         await RunAsync(Lang.T($"Lösche {what}...", $"Deleting {what}..."), async ct =>
         {
             foreach (var entry in selected)
@@ -350,20 +380,26 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
     [RelayCommand]
     private Task SearchRecursivelyAsync()
     {
-        if (Browser is not RemoteBrowser remote) return Task.CompletedTask;
-        var path = CurrentPath;
-        return RunAsync(Lang.T("Rekursive Liste wird geladen…", "Loading recursive listing…"), async ct =>
-        {
-            var listing = await remote.ListRecursivelyAsync(path, ct);
-            if (ct.IsCancellationRequested || !ReferenceEquals(Browser, remote)) return;
-            var title = Lang.T($"Rekursive Suche – {remote.Title}", $"Recursive search – {remote.Title}");
-            var window = new DackelFxp.App.Views.Dialogs.RecursiveListingWindow(title, listing,
-                folder => ReferenceEquals(Browser, remote) ? NavigateAsync(folder) : Task.CompletedTask,
-                (file, start, owner) => RecursiveDownloadHandler?.Invoke(this, remote, file, start, owner) ?? Task.CompletedTask);
-            if (_services.Dialogs.Owner is { } parent) window.Show(parent);
-            else window.Show();
-            UpdateStatus();
-        });
+        OpenServerSearch(restoreScope: true);
+        return Task.CompletedTask;
+    }
+
+    private void OpenServerSearch(bool restoreScope)
+    {
+        if (Browser is not RemoteBrowser remote) return;
+        var model = new RecursiveListingViewModel(CurrentPath, restoreScope,
+            (path, ct) => ReferenceEquals(Browser, remote)
+                ? remote.ListRecursivelyAsync(path, ct)
+                : throw new InvalidOperationException(Lang.T("Verbindung getrennt.", "Site disconnected.")),
+            ct => _services.Settings.Current.RememberServerSearch
+                ? _services.SearchIndex.LoadAsync(remote.Site, ct) : Task.FromResult<IndexedSearch?>(null),
+            (path, result, ct) => _services.Settings.Current.RememberServerSearch
+                ? _services.SearchIndex.SaveAsync(remote.Site, path, result, ct) : Task.CompletedTask);
+        var window = new DackelFxp.App.Views.Dialogs.RecursiveListingWindow($"{Lang.T("Server durchsuchen", "Search server")} – {remote.Title}",
+            model, folder => ReferenceEquals(Browser, remote) ? NavigateAsync(folder) : Task.CompletedTask,
+            (file, start, owner) => RecursiveDownloadHandler?.Invoke(this, remote, file, start, owner) ?? Task.CompletedTask);
+        if (_services.Dialogs.Owner is { } parent) window.Show(parent);
+        else window.Show();
     }
 
     [RelayCommand]
@@ -409,7 +445,7 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
         if (commands.Count == 1 && commands[0].Trim().Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries)
             is [var verb, "-AR"] && verb.Equals("LIST", StringComparison.OrdinalIgnoreCase))
         {
-            await SearchRecursivelyAsync();
+            OpenServerSearch(restoreScope: false);
             return;
         }
         if (remote.Site.IsSftp && commands.Count == 1 && FtpCommandReference.IsSftpListing(commands[0]))
@@ -616,7 +652,7 @@ public sealed partial class BrowserPaneViewModel : ObservableObject
         catch (Exception ex) when (ex is FtpException or IOException or UnauthorizedAccessException or InvalidOperationException
                                        or System.Security.SecurityException or ArgumentException)
         {
-            StatusText = Lang.T("Fehler: ", "Error: ") + ex.Message;
+            StatusText = Lang.T("Fehler:", "Error:") + " " + ex.Message;
             _services.Log.AddError(Title, ex.Message);
         }
         finally
