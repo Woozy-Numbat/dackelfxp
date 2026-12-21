@@ -101,7 +101,7 @@ public sealed class DialogService
             Width = 600, MaxHeight = 320, IsVisible = update.Notes.Length > 0,
         };
         return ShowAsync(Lang.T("Update verfügbar", "Update available"),
-            Lang.T($"DackelFXP {update.Version} ist verfügbar (installiert: {current}).", $"DackelFXP {update.Version} is available (installed: {current})."),
+            Lang.T($"DaxelFXP {update.Version} ist verfügbar (installiert: {current}).", $"DaxelFXP {update.Version} is available (installed: {current})."),
         [
             (canInstall ? Lang.T("Aktualisieren", "Update") : Lang.T("Download-Seite öffnen", "Open download page"), UpdateChoice.Update),
             (Lang.T("Version überspringen", "Skip this version"), UpdateChoice.Skip),

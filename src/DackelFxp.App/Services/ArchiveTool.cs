@@ -38,7 +38,7 @@ internal sealed record ArchiveTool(string DownloadUrl, string Repository, string
     private static HttpClient CreateReleaseClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(8), MaxResponseContentBufferSize = 1024 * 1024 };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("DackelFXP-AddIns/1.0");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("DaxelFXP-AddIns/1.0");
         return client;
     }
 

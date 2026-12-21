@@ -108,7 +108,7 @@ public class UpdateUiTests
         var check = ui.Vm.Updates.CheckCommand.ExecuteAsync(null);
         await AnswerAsync(ui, "99.1.0", button: 0);
         await check;
-        Assert.Equal("https://github.com/keksi2k/dackelfxp/releases/tag/v99.1.0", opened);
+        Assert.Equal("https://github.com/Woozy-Numbat/DaxelFXP/releases/tag/v99.1.0", opened);
     }
 
     [AvaloniaFact]
@@ -116,7 +116,7 @@ public class UpdateUiTests
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "In-place update is Windows only");
         await using var ui = await OpenAsync(new FakeReleases());
-        var program = Path.Combine(ui.Root, "DackelFxp.exe");
+        var program = Path.Combine(ui.Root, "DaxelFXP.exe");
         File.WriteAllText(program, "old program");
         ui.Vm.Updates.ProgramFile = program;
         var closeRequested = false;
@@ -169,7 +169,7 @@ public class UpdateUiTests
         await using var ui = await OpenAsync(releases);
         string? opened = null;
         ui.Vm.Updates.OpenPage = url => opened = url;
-        ui.Vm.Updates.ProgramFile = Path.Combine(ui.Root, "DackelFxp.exe");
+        ui.Vm.Updates.ProgramFile = Path.Combine(ui.Root, "DaxelFXP.exe");
         var check = ui.Vm.Updates.CheckCommand.ExecuteAsync(null);
         await AnswerAsync(ui, "99.1.0", button: 0);
         await AnswerAsync(ui, "Prüfsumme", button: 0);

@@ -16,11 +16,11 @@
 
 [Setup]
 AppId={#PreviewAppId}
-AppName=DackelFXP Feature Preview
+AppName=DaxelFXP Feature Preview
 AppVersion={#BaseVersion}-preview.{#PreviewRevision}
 VersionInfoVersion={#BaseVersion}.{#PreviewRevision}
-DefaultDirName={localappdata}\Programs\DackelFXP Feature Preview
-DefaultGroupName=DackelFXP Feature Preview
+DefaultDirName={localappdata}\Programs\DaxelFXP Feature Preview
+DefaultGroupName=DaxelFXP Feature Preview
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -28,10 +28,10 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 CloseApplications=yes
 RestartApplications=no
-UninstallDisplayIcon={app}\DackelFxp.exe
+UninstallDisplayIcon={app}\DaxelFXP.exe
 SetupIconFile=..\..\src\DackelFxp.App\Assets\dackelfxp.ico
 OutputDir=..\..\artifacts
-OutputBaseFilename=DackelFXP-Feature-Preview-v{#PreviewRevision}-win-x64-Setup
+OutputBaseFilename=DaxelFXP-Feature-Preview-v{#PreviewRevision}-win-x64-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -47,31 +47,27 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Files]
-Source: "{#PublishDir}\DackelFxp.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{code:GetPreviousFeatureData}\*"; DestDir: "{app}\data"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: RestoreFeatureProfile
-Source: "{code:GetOlderSettingsFile}"; DestDir: "{app}\data"; DestName: "settings.json"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall; Check: SeedOlderSettings
-
-[Dirs]
-; The application's portable profile takes precedence over the user's existing configuration.
-Name: "{app}\data"; Flags: uninsneveruninstall; Check: UsePortableProfile
+Source: "{#PublishDir}\DaxelFXP.exe"; DestDir: "{app}"; Flags: ignoreversion
+; Copy a profile from this computer at install time. It is never compiled into the installer.
+Source: "{code:GetProfileSource}\*"; DestDir: "{app}\data"; Flags: external skipifsourcedoesntexist onlyifdoesntexist uninsneveruninstall recursesubdirs; Check: RestoreProfile
 
 [InstallDelete]
 Type: files; Name: "{#PreviewShortcutFolder}\DackelFXP Feature Preview.lnk"
 Type: files; Name: "{#PreviewShortcutFolder}\DackelFXP Feature Preview v*.lnk"
+Type: files; Name: "{#PreviewShortcutFolder}\DaxelFXP Feature Preview v*.lnk"
 
 [Icons]
-Name: "{#PreviewShortcutFolder}\DackelFXP Feature Preview v{#PreviewRevision}"; Filename: "{app}\DackelFxp.exe"; WorkingDir: "{app}"
+Name: "{#PreviewShortcutFolder}\DaxelFXP Feature Preview v{#PreviewRevision}"; Filename: "{app}\DaxelFXP.exe"; WorkingDir: "{app}"
 
 [Run]
-Filename: "{app}\DackelFxp.exe"; Description: "{cm:LaunchProgram,DackelFXP Feature Preview}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\DaxelFXP.exe"; Description: "{cm:LaunchProgram,DaxelFXP Feature Preview}"; Flags: nowait postinstall skipifsilent
 
 [Code]
 var
   PreviousFeatureInstall: String;
-  OlderSettingsFile: String;
-  CreatePortableProfile: Boolean;
-  CopyFeatureProfile: Boolean;
-  CopyOlderSettings: Boolean;
+  LegacyInstall: String;
+  RoamingProfile: String;
+  ProfileSource: String;
 
 function FindPreviousInstall(AppId, DefaultFolder: String): String;
 var
@@ -89,39 +85,35 @@ begin
     FileExists(Folder + '\key.bin') or FileExists(Folder + '\queue.json');
 end;
 
-function GetPreviousFeatureData(Param: String): String;
+function GetProfileSource(Param: String): String;
 begin
-  Result := PreviousFeatureInstall + '\data';
+  Result := ProfileSource;
+  if Result = '' then
+    Result := ExpandConstant('{tmp}\no-profile');
 end;
 
-function GetOlderSettingsFile(Param: String): String;
+function RestoreProfile(): Boolean;
 begin
-  Result := OlderSettingsFile;
+  Result := ProfileSource <> '';
 end;
 
-function RestoreFeatureProfile(): Boolean;
+function SameFolder(First, Second: String): Boolean;
 begin
-  Result := CopyFeatureProfile;
+  Result := CompareText(RemoveBackslashUnlessRoot(First), RemoveBackslashUnlessRoot(Second)) = 0;
 end;
 
-function UsePortableProfile(): Boolean;
+function HasRoamingProfile(): Boolean;
+var
+  Location: AnsiString;
 begin
-  Result := CreatePortableProfile;
-end;
-
-function SeedOlderSettings(): Boolean;
-begin
-  Result := CopyOlderSettings;
+  Result := HasProfile(RoamingProfile);
+  if not Result and LoadStringFromFile(RoamingProfile + '\location.txt', Location) then
+    Result := ExtractFileDrive(Trim(Utf8Decode(Location))) <> '';
 end;
 
 procedure InitializeWizard();
-var
-  LegacyInstall: String;
-  RoamingProfile: String;
-  Location: AnsiString;
-  CustomProfile: String;
 begin
-  Log('DackelFXP setup language: ' + ActiveLanguage());
+  Log('DaxelFXP setup language: ' + ActiveLanguage());
 #ifdef TestLegacyFolder
   PreviousFeatureInstall := FindPreviousInstall('{#PreviewAppId}', ExpandConstant('{tmp}\no-previous-test-install'));
   LegacyInstall := '{#TestLegacyFolder}';
@@ -129,38 +121,44 @@ begin
   PreviousFeatureInstall := FindPreviousInstall('{#PreviewAppId}', ExpandConstant('{localappdata}\Programs\DackelFXP Feature Preview'));
   LegacyInstall := FindPreviousInstall('DackelFXP.SFTP.Preview', ExpandConstant('{localappdata}\Programs\DackelFXP SFTP Preview'));
 #endif
-  OlderSettingsFile := LegacyInstall + '\data\settings.json';
-#ifndef TestLegacyFolder
-  if not FileExists(OlderSettingsFile) then begin
-    RoamingProfile := ExpandConstant('{userappdata}\DackelFxp');
-    OlderSettingsFile := RoamingProfile + '\settings.json';
-    if LoadStringFromFile(RoamingProfile + '\location.txt', Location) then begin
-      CustomProfile := Trim(Utf8Decode(Location));
-      if (ExtractFileDrive(CustomProfile) <> '') and FileExists(CustomProfile + '\settings.json') then
-        OlderSettingsFile := CustomProfile + '\settings.json';
-    end;
-  end;
+#ifdef TestRoamingFolder
+  RoamingProfile := '{#TestRoamingFolder}';
+#else
+  RoamingProfile := ExpandConstant('{userappdata}\DackelFxp');
 #endif
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   Target: String;
-  ExistingFeatureInstall: Boolean;
+  PreviousData: String;
+  LegacyData: String;
 begin
   Result := '';
   Target := ExpandConstant('{app}\data');
-  ExistingFeatureInstall := FileExists(PreviousFeatureInstall + '\DackelFxp.exe');
-  CopyFeatureProfile := (CompareText(RemoveBackslashUnlessRoot(PreviousFeatureInstall),
-    RemoveBackslashUnlessRoot(ExpandConstant('{app}'))) <> 0) and
-    not HasProfile(Target) and HasProfile(GetPreviousFeatureData(''));
-  { Creating an empty data folder would override an existing custom or roaming profile. }
-  CreatePortableProfile := DirExists(Target) or CopyFeatureProfile or not ExistingFeatureInstall;
-  CopyOlderSettings := CreatePortableProfile and not CopyFeatureProfile and not HasProfile(Target) and FileExists(OlderSettingsFile);
+  PreviousData := PreviousFeatureInstall + '\data';
+  LegacyData := LegacyInstall + '\data';
+  ProfileSource := '';
+  if DirExists(Target) then
+    exit;
+  if not SameFolder(PreviousData, Target) and HasProfile(PreviousData) then
+    ProfileSource := PreviousData
+  else if not HasRoamingProfile() and HasProfile(LegacyData) then
+    ProfileSource := LegacyData;
 end;
 
 procedure RegisterExtraCloseApplicationsResources();
 begin
-  if CopyFeatureProfile then
+  if FileExists(PreviousFeatureInstall + '\DackelFxp.exe') then
     RegisterExtraCloseApplicationsResource(False, PreviousFeatureInstall + '\DackelFxp.exe');
+  if FileExists(PreviousFeatureInstall + '\DaxelFXP.exe') then
+    RegisterExtraCloseApplicationsResource(False, PreviousFeatureInstall + '\DaxelFXP.exe');
+  if SameFolder(ProfileSource, LegacyInstall + '\data') and FileExists(LegacyInstall + '\DackelFxp.exe') then
+    RegisterExtraCloseApplicationsResource(False, LegacyInstall + '\DackelFxp.exe');
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssPostInstall) and SameFolder(PreviousFeatureInstall, ExpandConstant('{app}')) then
+    DeleteFile(ExpandConstant('{app}\DackelFxp.exe'));
 end;

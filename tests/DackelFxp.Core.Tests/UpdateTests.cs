@@ -10,7 +10,7 @@ public sealed class UpdateTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, true);
 
-    private string Program => Path.Combine(_dir, "DackelFxp.exe");
+    private string Program => Path.Combine(_dir, "DaxelFXP.exe");
 
     [Theory]
     [InlineData("1.3.0", "1.3.0.0", false)]
@@ -23,7 +23,7 @@ public sealed class UpdateTests : IDisposable
         Assert.Equal(expected, update is not null);
         if (update is null) return;
         Assert.Equal("Release notes", update.Notes);
-        Assert.Equal($"https://github.com/keksi2k/dackelfxp/releases/tag/v{latest}", update.PageUrl);
+        Assert.Equal($"https://github.com/Woozy-Numbat/DaxelFXP/releases/tag/v{latest}", update.PageUrl);
         Assert.Equal(OperatingSystem.IsWindows(), update.Package is not null);
     }
 

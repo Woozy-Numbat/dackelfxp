@@ -76,7 +76,7 @@ public sealed partial class DownloadAddInViewModel : ObservableObject
         ? Lang.Format("Installiere 7-Zip in {0} oder einem anderen Ordner. Der Programmpfad wird automatisch eingetragen, wenn du zu den Einstellungen zurückkehrst.",
             "Install 7-Zip in {0} or another folder. The executable path fills in when you return to Settings.", Tool.SuggestedFolder)
         : Lang.Format("Nach deiner Bestätigung wird das Paket in einen Unterordner von {0} entpackt und der Programmpfad eingetragen.",
-            "After you confirm, DackelFXP unpacks the package into a subfolder of {0} and fills in the executable path.", Tool.SuggestedFolder);
+            "After you confirm, DaxelFXP unpacks the package into a subfolder of {0} and fills in the executable path.", Tool.SuggestedFolder);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasDetectedTool), nameof(DetectionMessage))]

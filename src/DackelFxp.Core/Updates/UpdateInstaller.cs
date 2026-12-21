@@ -14,7 +14,7 @@ public static class UpdateInstaller
     public static bool IsSupported(string? program) =>
         OperatingSystem.IsWindows() && program is not null &&
         program.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
-        !File.Exists(Path.Combine(AppContext.BaseDirectory, "DackelFxp.dll"));
+        !File.Exists(Path.Combine(AppContext.BaseDirectory, "DaxelFXP.dll"));
 
     /// <summary>Swaps in the staged program. If that fails, the current one stays in place and the error is thrown.</summary>
     public static void Apply(string program)

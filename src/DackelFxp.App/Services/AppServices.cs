@@ -15,8 +15,8 @@ public sealed class AppServices
 {
     public AppServices()
     {
-        // --config <dir> or DACKELFXP_CONFIG: own config directory (portable mode, tests).
-        Paths = new AppPaths(Program.Option("config") ?? Environment.GetEnvironmentVariable("DACKELFXP_CONFIG"));
+        Paths = new AppPaths(Program.Option("config") ?? Environment.GetEnvironmentVariable("DAXELFXP_CONFIG")
+            ?? Environment.GetEnvironmentVariable("DACKELFXP_CONFIG"));
         Settings = new SettingsStore(Paths);
         Settings.Load();
         ApplyLanguagePreference();
@@ -125,10 +125,10 @@ public sealed class AppServices
         try { Paths.SwitchTo(kind, customRoot); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Console.Error.WriteLine($"DackelFXP: configuration could not be moved: {ex.Message}");
+            Console.Error.WriteLine($"DaxelFXP: configuration could not be moved: {ex.Message}");
         }
         if (Environment.ProcessPath is not { } exe) return;
         try { System.Diagnostics.Process.Start(exe, Program.Args); }
-        catch (System.ComponentModel.Win32Exception ex) { Console.Error.WriteLine($"DackelFXP: restart failed: {ex.Message}"); }
+        catch (System.ComponentModel.Win32Exception ex) { Console.Error.WriteLine($"DaxelFXP: restart failed: {ex.Message}"); }
     }
 }

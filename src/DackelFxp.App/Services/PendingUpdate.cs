@@ -26,7 +26,7 @@ public sealed class PendingUpdate(string program, bool restart)
         }
         if (!restart) return;
         try { Process.Start(start)?.Dispose(); }
-        catch (Win32Exception ex) { Console.Error.WriteLine($"DackelFXP: restart failed: {ex.Message}"); }
+        catch (Win32Exception ex) { Console.Error.WriteLine($"DaxelFXP: restart failed: {ex.Message}"); }
     }
 
     private static IEnumerable<string> ArgumentsWithoutFailure()

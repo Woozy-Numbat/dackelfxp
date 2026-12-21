@@ -32,7 +32,7 @@ public sealed class LanguageSuggestionTests
         var url = new Uri(SettingsViewModel.LanguageSuggestionUrl(CultureInfo.GetCultureInfo("fr-CA")));
         Assert.Equal("https", url.Scheme);
         Assert.Equal("github.com", url.Host);
-        Assert.Equal("/keksi2k/dackelfxp/issues/new", url.AbsolutePath);
+        Assert.Equal("/Woozy-Numbat/DaxelFXP/discussions/new", url.AbsolutePath);
         Assert.Contains("title=Language suggestion", Uri.UnescapeDataString(url.Query));
         Assert.Contains("(fr-CA)", Uri.UnescapeDataString(url.Query));
     }

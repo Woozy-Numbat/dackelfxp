@@ -78,7 +78,7 @@ public static class UiText
         ["Lbl_Password"] = ("Passwort", "Password"),
         ["Lbl_User"] = ("Benutzer", "User"),
         ["Log_AutoScroll"] = ("Automatisch scrollen", "Auto scroll"),
-        ["Menu_About"] = ("Über DackelFXP", "About DackelFXP"),
+        ["Menu_About"] = ("Über DaxelFXP", "About DaxelFXP"),
         ["Menu_CheckUpdates"] = ("Nach Updates suchen...", "Check for updates..."),
         ["Menu_ClearCompare"] = ("Vergleich aufheben", "Clear comparison"),
         ["Menu_ClearQueue"] = ("Queue leeren", "Clear queue"),

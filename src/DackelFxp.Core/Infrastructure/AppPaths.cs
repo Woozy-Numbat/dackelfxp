@@ -3,7 +3,7 @@ namespace DackelFxp.Core.Infrastructure;
 /// <summary>Where the configuration lives, by priority.</summary>
 public enum ConfigLocationKind
 {
-    /// <summary>--config &lt;dir&gt; or DACKELFXP_CONFIG.</summary>
+    /// <summary>--config &lt;dir&gt;, DAXELFXP_CONFIG, or the legacy DACKELFXP_CONFIG.</summary>
     CommandLine,
     /// <summary>Folder "data" next to the program.</summary>
     Portable,
@@ -61,13 +61,14 @@ public sealed class AppPaths
     private static string StandardRoot()
     {
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        // Keep using the same profile folders after the DaxelFXP rename.
         return Path.Combine(appData, OperatingSystem.IsWindows() ? "DackelFxp" : "dackelfxp");
     }
 
     private static string DefaultProgramDirectory()
     {
         var dir = Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory);
-        // macOS: DackelFXP.app/Contents/MacOS -> the folder next to the bundle, not inside it.
+        // macOS: DaxelFXP.app/Contents/MacOS -> the folder next to the bundle, not inside it.
         var macOs = Path.Combine(".app", "Contents", "MacOS");
         if (dir.EndsWith(macOs, StringComparison.Ordinal))
             return Path.GetDirectoryName(Path.GetDirectoryName(Path.GetDirectoryName(dir)))!;

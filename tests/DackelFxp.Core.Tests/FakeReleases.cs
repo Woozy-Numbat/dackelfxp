@@ -12,12 +12,12 @@ public sealed class FakeReleases : HttpMessageHandler
 {
     public static string Arch => RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
 
-    public FakeReleases(string version = "99.1.0", string program = "new program", string entry = "DackelFxp.exe")
+    public FakeReleases(string version = "99.1.0", string program = "new program", string entry = "DaxelFXP.exe")
     {
         Version = version;
         using var memory = new MemoryStream();
         using (var zip = new ZipArchive(memory, ZipArchiveMode.Create, leaveOpen: true))
-        using (var writer = new StreamWriter(zip.CreateEntry($"DackelFxp-{version}-win-{Arch}/{entry}").Open()))
+        using (var writer = new StreamWriter(zip.CreateEntry($"DaxelFXP-{version}-win-{Arch}/{entry}").Open()))
             writer.Write(program);
         Archive = memory.ToArray();
         Size = Archive.Length;
@@ -25,7 +25,7 @@ public sealed class FakeReleases : HttpMessageHandler
     }
 
     public string Version { get; }
-    public string ArchiveName => $"DackelFxp-{Version}-win-{Arch}.zip";
+    public string ArchiveName => $"DaxelFXP-{Version}-win-{Arch}.zip";
     public byte[] Archive { get; set; }
     public long Size { get; set; }
     public string Checksums { get; set; }

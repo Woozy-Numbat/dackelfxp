@@ -1,10 +1,10 @@
-<img src="tools/icon/dackelfxp-1024.png" alt="DackelFXP" width="128" align="right">
+<img src="tools/icon/dackelfxp-1024.png" alt="DaxelFXP" width="128" align="right">
 
-# DackelFXP
+# DaxelFXP
 
 **English** | [Deutsch](README.de.md)
 
-> **Project status:** This fork continues development of DackelFXP. The [original project by keksi2k](https://github.com/keksi2k/dackelfxp) remains available separately.
+> **Project status:** DaxelFXP continues development of DackelFXP. The [original project by keksi2k](https://github.com/keksi2k/dackelfxp) remains available separately.
 
 FTP/FTPS/SFTP/FXP client in C# / .NET 10 with an Avalonia UI – runs on Windows, Linux and macOS (tested: Windows 11, Ubuntu 24.04; macOS builds are untested).
 Modeled after FlashFXP: two browser panes, site manager, transfer queue and site-to-site transfers including secure FXP.
@@ -17,13 +17,13 @@ Modeled after FlashFXP: two browser panes, site manager, transfer queue and site
   - Login with a stored password, with a password asked for on connect, or anonymously; commands after login per site
   - Client certificates per site (`.pfx`/`.p12` or `.pem` with private key, optionally with passphrase)
 - **SFTP** (SSH, via [SSH.NET](https://github.com/sshnet/SSH.NET)): login with password and/or private key file (OpenSSH, PKCS#8 or PuTTY `.ppk`, optionally with passphrase); the host key is checked with a dialog on first connect and can be trusted per site – a changed key is reported as a warning
-  - **Servers without SFTP** (e.g. cameras and routers running Dropbear): DackelFXP switches automatically to shell commands (`ls`, `mv`, `rm`, `cat`, `dd` ...), similar to the SCP mode of WinSCP, but with resume; BusyBox is enough
+  - **Servers without SFTP** (e.g. cameras and routers running Dropbear): DaxelFXP switches automatically to shell commands (`ls`, `mv`, `rm`, `cat`, `dd` ...), similar to the SCP mode of WinSCP, but with resume; BusyBox is enough
 - **FXP:** site to site, **secure FXP via SSCN (PASV or PORT side) and CPSV**, `PRET` (drftpd), resume via `REST`, fallback to the opposite PASV direction. The working variant is remembered per site pair.
 - **Data connections:** PASV, EPSV, PORT, EPRT, port range and external IP for active mode (*Settings → Connection*), NAT correction for private PASV addresses
 - **Listings:** MLSD, `LIST -al`, `STAT -l`; parsers for Unix (incl. glftpd/drftpd), Windows/IIS and MLSD; time zone and character set per site
 - **Recursive search:** searches all subfolders of a site (context menu or `LIST -AR` in the command line); open folders, download or queue files straight from the results
 - **FlashFXP import** (site manager): pick sites or folders from a `.ftp` export or `Sites.dat`. Select `Bookmarks.dat` using the same **Import FlashFXP…** button to add bookmarks to saved sites with a matching name and group. Existing bookmarks are kept.
-- **Site to site through this computer:** FXP needs two FTP servers. If one side is SFTP or has direct FXP switched off in the site manager, the data runs through DackelFXP instead (download and upload at the same time, with byte progress and resume); a notice explains this before the first such transfer
+- **Site to site through this computer:** FXP needs two FTP servers. If one side is SFTP or has direct FXP switched off in the site manager, the data runs through DaxelFXP instead (download and upload at the same time, with byte progress and resume); a notice explains this before the first such transfer
 - **Queue:** download, upload and FXP, folders are expanded recursively, several parallel slots, retries with delay, speed limits (global, and per site for download and upload), save and load, pause, reorder
 - **File exists:** separate rules for a smaller, equal or larger target (resume, skip, overwrite, rename, ask)
 - **Skiplists / priorities:** wildcards and regex, e.g. `.sfv`/`.nfo` first, `Sample` last
@@ -31,7 +31,7 @@ Modeled after FlashFXP: two browser panes, site manager, transfer queue and site
 - **Tools:** folder comparison with highlighting, "queue differences", SFV check (CRC32), custom commands with placeholders (`%p %f %d %s %1`), raw commands, CHMOD, view/edit with automatic upload after saving, scheduler (start/stop the queue at set times), ident server
 - **Command line** below the log: raw and custom commands to the site of the left or right pane; replies appear in the log (history with ↑/↓, completion with Tab). The *Commands* menu offers common FTP commands and the saved ones; `LIST`, `NLST` and `MLSD` open their output in a window
 - **Security:** passwords encrypted with AES-GCM, optionally protected by a master password (PBKDF2); file names from a server listing are validated before anything is written locally, so a malicious server cannot place files outside the target folder
-- **Updates:** looks for a new version on startup (at most once a day, can be switched off under *Settings → General*) or via *Help → Check for updates*. On Windows DackelFXP replaces its own `.exe` after comparing the SHA-256 checksum, on Linux and macOS it opens the download page. The check asks the GitHub API and sends no data about you or your sites
+- **Updates:** looks for a new version on startup (at most once a day, can be switched off under *Settings → General*) or via *Help → Check for updates*. On Windows DaxelFXP replaces its own `.exe` after comparing the SHA-256 checksum, on Linux and macOS it opens the download page. The check asks the GitHub API and sends no data about you or your sites
 - **UI:** drag & drop between panes and from the system file manager, bookmarks, filter, colored protocol log per connection, dark/light theme, each also in a high-contrast variant, configurable font (default Consolas) and list font size, optional "sort all links on top". German, English, Spanish, Japanese and Russian are available under *Tools → Language*. Untranslated text uses English.
 
 New profiles follow the operating system's display language when supported and otherwise start in German. Choose a specific language or return to *System language* under *Settings → General*. When the system language is unavailable, *Suggest a language* opens a GitHub draft that you can review before submitting.
@@ -40,7 +40,7 @@ New profiles follow the operating system's display language when supported and o
 
 Press **Ctrl+F** or open **Tools → Search server**. Search the current tree, enter another start folder, or choose **Server root** to scan from `/`. Filter the results by a name, partial word, extension such as `.rar`, or a wildcard such as `*.mkv`. Use `*.rar;*.zip` to look for either extension. FTP and FTPS use a single recursive listing when the server supports it. SFTP and servers that ignore recursive listing are scanned one folder at a time.
 
-To reuse results after reconnecting, enable **Save the last server search index per site** in **Settings → General**. DackelFXP saves the last complete tree in the encrypted profile and refreshes it when you reopen search. A completed refresh reflects additions and deletions.
+To reuse results after reconnecting, enable **Save the last server search index per site** in **Settings → General**. DaxelFXP saves the last complete tree in the encrypted profile and refreshes it when you reopen search. A completed refresh reflects additions and deletions.
 
 ### After download
 
@@ -77,12 +77,14 @@ dotnet run --project src/DackelFxp.App
 
 Command line options:
 
-- `--config <folder>` (or environment variable `DACKELFXP_CONFIG`): separate configuration folder, e.g. for a portable installation
+- `--config <folder>` (or environment variable `DAXELFXP_CONFIG`): separate configuration folder, e.g. for a portable installation. The previous `DACKELFXP_CONFIG` variable still works.
 - `--left <site>` / `--right <site>`: connect to a site on startup
 
 Default configuration folder: `%APPDATA%\DackelFxp` (Windows), `~/.config/dackelfxp` (Linux) or `~/Library/Application Support/dackelfxp` (macOS).
 
-**Portable mode:** if a folder `data` exists next to `DackelFxp.exe` (macOS: next to `DackelFXP.app`), settings, sites and queue are stored there – e.g. for a USB stick. Under *Settings → General → Storage location* you can switch to portable mode, to any other folder or back to the default; the data is copied and DackelFXP restarts. `--config <folder>` (or the environment variable `DACKELFXP_CONFIG`) overrides everything.
+DaxelFXP keeps using these folders after the rename so existing sites, bookmarks and settings stay available. The installer contains no saved profile.
+
+**Portable mode:** if a folder `data` exists next to the executable (macOS: next to `DaxelFXP.app`), settings, sites and queue are stored there – e.g. for a USB stick. Under *Settings → General → Storage location* you can switch to portable mode, to any other folder or back to the default; the data is copied and DaxelFXP restarts. `--config <folder>` and the configuration environment variables override these locations.
 
 ### Publish (single file, no .NET runtime required)
 
@@ -91,7 +93,7 @@ dotnet publish src/DackelFxp.App -c Release -r win-x64 -o artifacts/win-x64   # 
 python tools/release.py     # all targets (Windows, Linux, macOS; x64 and ARM64) packed into releases/v<version>/
 ```
 
-On macOS the app is not notarized. After unpacking, remove the download quarantine once: `xattr -dr com.apple.quarantine DackelFXP.app`
+On macOS the app is not notarized. After unpacking, remove the download quarantine once: `xattr -dr com.apple.quarantine DaxelFXP.app`
 
 On Ubuntu the usual X11 libraries are required (`libx11-6 libice6 libsm6 libfontconfig1`); they are present on any desktop system. Consolas is usually not installed on Linux; the UI then falls back to DejaVu Sans Mono or Liberation Mono.
 

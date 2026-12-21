@@ -123,8 +123,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     internal static string LanguageSuggestionUrl(CultureInfo culture)
     {
         var title = Uri.EscapeDataString($"Language suggestion: {culture.EnglishName}");
-        var body = Uri.EscapeDataString($"I would like DackelFXP to support {culture.EnglishName} ({culture.Name}).");
-        return $"https://github.com/keksi2k/dackelfxp/issues/new?title={title}&body={body}";
+        var body = Uri.EscapeDataString($"I would like DaxelFXP to support {culture.EnglishName} ({culture.Name}).");
+        return $"https://github.com/Woozy-Numbat/DaxelFXP/discussions/new?category=ideas&title={title}&body={body}";
     }
 
     public ObservableCollection<DownloadAddInViewModel> DownloadAddIns { get; }
@@ -288,7 +288,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 
     public string ConfigLocationText => _services.Paths.Kind switch
     {
-        ConfigLocationKind.CommandLine => Lang.T("festgelegt per --config bzw. DACKELFXP_CONFIG", "set via --config or DACKELFXP_CONFIG"),
+        ConfigLocationKind.CommandLine => Lang.T("festgelegt per --config oder Umgebungsvariable", "set via --config or environment variable"),
         ConfigLocationKind.Portable => Lang.T($"portabel (Ordner \"{AppPaths.PortableFolderName}\" neben dem Programm)", $"portable (folder \"{AppPaths.PortableFolderName}\" next to the program)"),
         ConfigLocationKind.Custom => Lang.T("eigener Ordner", "custom folder"),
         _ => Lang.T("Standardordner", "standard folder"),
@@ -342,8 +342,8 @@ public sealed partial class SettingsViewModel : ObservableObject
             : Lang.T("Die aktuellen Einstellungen, Sites und die Queue werden dorthin kopiert.",
                      "The current settings, sites and queue are copied there.");
         var message = Lang.T(
-            $"Neuer Speicherort:\n{target}\n\n{data}\n\nDackelFXP speichert die Einstellungen und startet neu; laufende Übertragungen werden abgebrochen.",
-            $"New storage location:\n{target}\n\n{data}\n\nDackelFXP saves the settings and restarts; running transfers are aborted.");
+            $"Neuer Speicherort:\n{target}\n\n{data}\n\nDaxelFXP speichert die Einstellungen und startet neu; laufende Übertragungen werden abgebrochen.",
+            $"New storage location:\n{target}\n\n{data}\n\nDaxelFXP saves the settings and restarts; running transfers are aborted.");
         if (!await _services.Dialogs.ConfirmAsync(title, message, Lang.T("Neu starten", "Restart"), Lang.T("Abbrechen", "Cancel"))) return;
 
         if (!await TrySaveAsync()) return;

@@ -1,13 +1,13 @@
-"""Builds and packs the DackelFXP release for all targets.
+"""Builds and packs the DaxelFXP release for all targets.
 
     python tools/release.py                 # all targets
     python tools/release.py win-x64 osx-arm64
     python tools/release.py --preview 12    # local preview for all targets
 
 Writes releases/v<version>/ (version from Directory.Build.props):
-  DackelFxp-<v>-win-<arch>.zip       DackelFxp.exe
-  DackelFxp-<v>-linux-<arch>.tar.gz  DackelFxp + dackelfxp.png
-  DackelFxp-<v>-osx-<arch>.zip       DackelFXP.app (unsigned, ad-hoc signed by the .NET SDK)
+  DaxelFXP-<v>-win-<arch>.zip       DaxelFXP.exe
+  DaxelFXP-<v>-linux-<arch>.tar.gz  DaxelFXP + dackelfxp.png
+  DaxelFXP-<v>-osx-<arch>.zip       DaxelFXP.app (unsigned, ad-hoc signed by the .NET SDK)
   SHA256SUMS.txt
 Requires the .NET SDK and Pillow (for the macOS icon).
 
@@ -94,10 +94,10 @@ def info_plist(v):
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>DackelFXP</string>
-  <key>CFBundleDisplayName</key><string>DackelFXP</string>
-  <key>CFBundleIdentifier</key><string>io.github.keksi2k.dackelfxp</string>
-  <key>CFBundleExecutable</key><string>DackelFxp</string>
+  <key>CFBundleName</key><string>DaxelFXP</string>
+  <key>CFBundleDisplayName</key><string>DaxelFXP</string>
+  <key>CFBundleIdentifier</key><string>io.github.woozy-numbat.daxelfxp</string>
+  <key>CFBundleExecutable</key><string>DaxelFXP</string>
   <key>CFBundleIconFile</key><string>dackelfxp</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>{v}</string>
@@ -110,23 +110,23 @@ def info_plist(v):
 
 
 def pack(rid, out, v, dest, bundle_version=None):
-    name = f"DackelFxp-{v}-{rid}"
+    name = f"DaxelFXP-{v}-{rid}"
     if rid.startswith("win-"):
         path = dest / f"{name}.zip"
         with zipfile.ZipFile(path, "w") as z:
-            zip_add(z, (out / "DackelFxp.exe").read_bytes(), f"{name}/DackelFxp.exe", 0o755)
+            zip_add(z, (out / "DaxelFXP.exe").read_bytes(), f"{name}/DaxelFXP.exe", 0o755)
     elif rid.startswith("linux-"):
         path = dest / f"{name}.tar.gz"
         with tarfile.open(path, "w:gz") as t:
-            tar_add(t, (out / "DackelFxp").read_bytes(), f"{name}/DackelFxp", 0o755)
+            tar_add(t, (out / "DaxelFXP").read_bytes(), f"{name}/DaxelFXP", 0o755)
             # icon for desktop launchers / menu entries
             tar_add(t, (APP / "Assets" / "dackelfxp.png").read_bytes(), f"{name}/dackelfxp.png", 0o644)
     else:
         path = dest / f"{name}.zip"
         with zipfile.ZipFile(path, "w") as z:
-            zip_add(z, info_plist(bundle_version or v), "DackelFXP.app/Contents/Info.plist", 0o644)
-            zip_add(z, (out / "DackelFxp").read_bytes(), "DackelFXP.app/Contents/MacOS/DackelFxp", 0o755)
-            zip_add(z, icns(), "DackelFXP.app/Contents/Resources/dackelfxp.icns", 0o644)
+            zip_add(z, info_plist(bundle_version or v), "DaxelFXP.app/Contents/Info.plist", 0o644)
+            zip_add(z, (out / "DaxelFXP").read_bytes(), "DaxelFXP.app/Contents/MacOS/DaxelFXP", 0o755)
+            zip_add(z, icns(), "DaxelFXP.app/Contents/Resources/dackelfxp.icns", 0o644)
     return path
 
 
@@ -165,9 +165,9 @@ def main():
     for package in add_in_dir.glob("*.dackeladdon"):
         shutil.copy2(package, dest)
     shutil.copy2(add_in_dir / "README.md", dest / "ADD-INS.md")
-    setup_name = f"DackelFXP-Feature-Preview-v{args.preview}-win-x64-Setup.exe"
+    setup_name = f"DaxelFXP-Feature-Preview-v{args.preview}-win-x64-Setup.exe"
     archives = sorted(p for p in dest.iterdir() if
-                      p.name.startswith(f"DackelFxp-{v}-") or p.suffix == ".dackeladdon" or
+                      p.name.startswith(f"DaxelFXP-{v}-") or p.suffix == ".dackeladdon" or
                       p.name == "ADD-INS.md" or preview_version and p.name == setup_name)
     with open(dest / "SHA256SUMS.txt", "w", newline="\n") as sums:
         for p in archives:

@@ -73,7 +73,7 @@ Active	Activo	アクティブ	Активно
 Password	Contraseña	パスワード	Пароль
 User	Usuario	ユーザー	Пользователь
 Auto scroll	Desplazamiento automático	自動スクロール	Автопрокрутка
-About DackelFXP	Acerca de DackelFXP	DackelFXP について	О программе DackelFXP
+About DaxelFXP	Acerca de DaxelFXP	DaxelFXP について	О программе DaxelFXP
 Check for updates...	Buscar actualizaciones…	更新を確認…	Проверить обновления…
 Clear comparison	Borrar comparación	比較を解除	Сбросить сравнение
 Clear queue	Vaciar la cola	キューをクリア	Очистить очередь
@@ -221,7 +221,7 @@ Download the official package for {0} and unpack it into {1}? You can enable the
 A portable package with a SHA-256 checksum was unavailable. Open the official download page?	No hay un paquete portátil con suma de comprobación SHA-256. ¿Abrir la página oficial de descargas?	SHA-256 チェックサム付きのポータブルパッケージが見つかりませんでした。公式ダウンロードページを開きますか？	Переносимый пакет с контрольной суммой SHA-256 недоступен. Открыть официальную страницу загрузки?
 Recommended for {0}: {1}	Recomendado para {0}: {1}	{0} の推奨パッケージ: {1}	Рекомендуется для {0}: {1}
 Install 7-Zip in {0} or another folder. The executable path fills in when you return to Settings.	Instala 7-Zip en {0} o en otra carpeta. La ruta al ejecutable se completará cuando vuelvas a Configuración.	7-Zip を {0} または別のフォルダーにインストールしてください。設定に戻ると、実行ファイルのパスが自動で入力されます。	Установите 7-Zip в {0} или другую папку. Путь к исполняемому файлу заполнится при возвращении в настройки.
-After you confirm, DackelFXP unpacks the package into a subfolder of {0} and fills in the executable path.	Tras la confirmación, DackelFXP extrae el paquete en una subcarpeta de {0} y completa la ruta al ejecutable.	確認すると、DackelFXP がパッケージを {0} のサブフォルダーに展開し、実行ファイルへのパスを入力します。	После подтверждения DackelFXP распакует пакет в подпапку {0} и заполнит путь к исполняемому файлу.
+After you confirm, DaxelFXP unpacks the package into a subfolder of {0} and fills in the executable path.	Tras la confirmación, DaxelFXP extrae el paquete en una subcarpeta de {0} y completa la ruta al ejecutable.	確認すると、DaxelFXP がパッケージを {0} のサブフォルダーに展開し、実行ファイルへのパスを入力します。	После подтверждения DaxelFXP распакует пакет в подпапку {0} и заполнит путь к исполняемому файлу.
 Find installed tool	Buscar programa instalado	インストール済みツールを検索	Найти установленную программу
 Use detected path	Usar la ruta detectada	検出されたパスを使用	Использовать найденный путь
 Found: {0}	Encontrado: {0}	検出: {0}	Найдено: {0}

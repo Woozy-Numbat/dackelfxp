@@ -145,7 +145,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
             _services.Log.AddError("Queue", Lang.T("Gespeicherte Queue nicht lesbar: ", "Saved queue unreadable: ") + ex.Message);
         }
         _services.Scheduler.Start();
-        _services.Log.AddInfo("DackelFXP", Lang.T($"Bereit. Konfiguration: {_services.Paths.Root}", $"Ready. Configuration: {_services.Paths.Root}"));
+        _services.Log.AddInfo("DaxelFXP", Lang.T($"Bereit. Konfiguration: {_services.Paths.Root}", $"Ready. Configuration: {_services.Paths.Root}"));
 
         _ = Updates.CheckOnStartupAsync();
 
@@ -154,7 +154,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             if (Program.Option(option) is not { } name) continue;
             var site = _services.Sites.Sites.FirstOrDefault(s => s.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
-            if (site is null) _services.Log.AddError("DackelFXP", Lang.T($"Site '{name}' nicht gefunden", $"Site '{name}' not found"));
+            if (site is null) _services.Log.AddError("DaxelFXP", Lang.T($"Site '{name}' nicht gefunden", $"Site '{name}' not found"));
             else await pane.ConnectAsync(site);
         }
     }
@@ -522,12 +522,12 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private async Task DisconnectAllAsync()
     {
         await _services.Connections.DisconnectAllAsync();
-        _services.Log.AddInfo("DackelFXP", Lang.T("Alle Verbindungen getrennt", "All connections closed"));
+        _services.Log.AddInfo("DaxelFXP", Lang.T("Alle Verbindungen getrennt", "All connections closed"));
     }
 
     [RelayCommand]
-    private Task AboutAsync() => _services.Dialogs.ShowMessageAsync(Lang.T("Über DackelFXP", "About DackelFXP"),
-        $"DackelFXP {Program.DisplayVersion} – FTP/FTPS/SFTP/FXP\n.NET {Environment.Version}, {System.Runtime.InteropServices.RuntimeInformation.OSDescription}\n\n" +
+    private Task AboutAsync() => _services.Dialogs.ShowMessageAsync(Lang.T("Über DaxelFXP", "About DaxelFXP"),
+        $"DaxelFXP {Program.DisplayVersion} – FTP/FTPS/SFTP/FXP\n.NET {Environment.Version}, {System.Runtime.InteropServices.RuntimeInformation.OSDescription}\n\n" +
         Lang.T("Unterstützt: FTP, FTPS (explizit/implizit), Secure FXP (SSCN/CPSV), PRET, MLSD/STAT -l, Queue, Skiplisten, Planer.", "Supports: FTP, FTPS (explicit/implicit), secure FXP (SSCN/CPSV), PRET, MLSD/STAT -l, queue, skiplists, scheduler."));
 
     [RelayCommand]

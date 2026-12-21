@@ -81,7 +81,7 @@ public sealed partial class UpdateViewModel(AppServices services) : ObservableOb
             }
             if (Available is null)
             {
-                await services.Dialogs.ShowMessageAsync(Title, Lang.T($"DackelFXP {CurrentVersion} ist aktuell.", $"DackelFXP {CurrentVersion} is up to date."));
+                await services.Dialogs.ShowMessageAsync(Title, Lang.T($"DaxelFXP {CurrentVersion} ist aktuell.", $"DaxelFXP {CurrentVersion} is up to date."));
                 return;
             }
         }
@@ -155,14 +155,14 @@ public sealed partial class UpdateViewModel(AppServices services) : ObservableOb
     private async Task OfferRestartAsync(UpdateInfo update)
     {
         if (!services.Engine.IsRunning && !await services.Dialogs.ConfirmAsync(Title,
-                Lang.T($"DackelFXP {update.Version} ist bereit. Jetzt neu starten?", $"DackelFXP {update.Version} is ready. Restart now?"),
+                Lang.T($"DaxelFXP {update.Version} ist bereit. Jetzt neu starten?", $"DaxelFXP {update.Version} is ready. Restart now?"),
                 Lang.T("Neu starten", "Restart"), Lang.T("Beim Beenden installieren", "Install on exit"))) return;
         // Asked again: the scheduler may have started the queue while the dialog was open.
         if (services.Engine.IsRunning)
         {
             await services.Dialogs.ShowMessageAsync(Title, Lang.T(
-                $"Es laufen noch Übertragungen. DackelFXP {update.Version} wird installiert, sobald du das Programm beendest.",
-                $"Transfers are still running. DackelFXP {update.Version} is installed when you close the program."));
+                $"Es laufen noch Übertragungen. DaxelFXP {update.Version} wird installiert, sobald du das Programm beendest.",
+                $"Transfers are still running. DaxelFXP {update.Version} is installed when you close the program."));
             return;
         }
         services.PendingUpdate = new PendingUpdate(ProgramFile!, restart: true);

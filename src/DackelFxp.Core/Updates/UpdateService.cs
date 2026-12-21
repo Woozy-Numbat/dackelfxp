@@ -24,10 +24,10 @@ public sealed class UpdateException(string message, Exception? inner = null) : E
 /// <summary>Looks for new releases on GitHub and downloads them. Sends nothing but the request itself.</summary>
 public sealed class UpdateService
 {
-    public const string ReleasesPage = "https://github.com/keksi2k/dackelfxp/releases";
-    private const string LatestRelease = "https://api.github.com/repos/keksi2k/dackelfxp/releases/latest";
+    public const string ReleasesPage = "https://github.com/Woozy-Numbat/DaxelFXP/releases";
+    private const string LatestRelease = "https://api.github.com/repos/Woozy-Numbat/DaxelFXP/releases/latest";
     private const string ChecksumsName = "SHA256SUMS.txt";
-    private const string ProgramName = "DackelFxp.exe";
+    private const string ProgramName = "DaxelFXP.exe";
     private const long MaxPackageSize = 500L * 1024 * 1024;
 
     private readonly HttpClient _http;
@@ -36,7 +36,7 @@ public sealed class UpdateService
     {
         // Covers the request up to the response headers; downloads have their own stall timeout.
         _http = new HttpClient(handler ?? new SocketsHttpHandler()) { Timeout = TimeSpan.FromSeconds(20) };
-        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DackelFXP", null));
+        _http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("DaxelFXP", null));
     }
 
     /// <summary>Longest pause between two blocks of a download.</summary>
@@ -67,7 +67,7 @@ public sealed class UpdateService
     {
         if (!OperatingSystem.IsWindows()) return null;
         var arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "x64";
-        var archive = Find($"DackelFxp-{version}-win-{arch}.zip");
+        var archive = Find($"DaxelFXP-{version}-win-{arch}.zip");
         var checksums = Find(ChecksumsName);
         return archive is { Size: > 0 and <= MaxPackageSize } && checksums is not null
             ? new UpdatePackage(archive.Name!, archive.Url!, checksums.Url!, archive.Size) : null;
